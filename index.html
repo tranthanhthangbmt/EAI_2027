@@ -1469,6 +1469,10 @@
         <button type="button" class="btn-sm" id="pr-reset-btn">↻ Xóa đánh dấu</button>
         <button type="button" class="btn-sm" id="pr-playback-btn" style="display:none">🎧 Nghe lại giọng tôi</button>
         <span class="pr-timer" id="pr-timer">00:00</span>
+        <div class="pr-slide-nav" style="margin-left:auto">
+          <button type="button" class="btn-sm" id="pr-prev-btm" title="Slide trước">←</button>
+          <button type="button" class="btn-sm" id="pr-next-btm" title="Slide tiếp">→</button>
+        </div>
       </div>
       <div class="pr-status-note" id="pr-status-note"></div>
 
@@ -2557,6 +2561,8 @@ prEl.dots.addEventListener("click", (e) => {
 });
 document.getElementById("pr-prev").addEventListener("click", () => prLoadSlide(prIdx - 1));
 document.getElementById("pr-next").addEventListener("click", () => prLoadSlide(prIdx + 1));
+document.getElementById("pr-prev-btm").addEventListener("click", () => { prLoadSlide(prIdx - 1); window.scrollTo({ top: 0, behavior: "smooth" }); });
+document.getElementById("pr-next-btm").addEventListener("click", () => { prLoadSlide(prIdx + 1); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
 prEl.imgToggle.addEventListener("click", () => {
   const c = prEl.imgWrap.classList.toggle("collapsed");
