@@ -1,0 +1,16 @@
+{
+  "name": "speakmate-ai",
+  "version": "1.0.0",
+  "description": "SpeakMate AI - Trợ lý luyện nói và phản xạ tiếng Anh cá nhân hóa cho học sinh phổ thông và người mới bắt đầu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "local": "node scripts/local-server.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "test": "node tests/worker.test.mjs"
+  },
+  "engines": {
+    "node": ">=16.13.0"
+  }
+}

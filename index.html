@@ -591,6 +591,443 @@
     appearance: none; border: none; background: var(--primary-soft); color: var(--primary);
     border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
+
+  /* Presentation Practice Tab (TAPX-inspired) */
+  .practice-pane {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px 10px 96px;
+  }
+  .practice-pane.active { display: block; }
+  body.mode-practice .intro-bar { display: none; }
+  body.mode-practice .container { max-width: 100%; padding: 0; }
+  body.mode-practice { padding-bottom: 40px; }
+
+  .pr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 640px) {
+    .practice-pane { padding: 14px 18px 80px; }
+    .pr-card { padding: 16px; margin-bottom: 12px; }
+  }
+
+  /* Slide progress strip (1..11) */
+  .pr-dots {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .pr-dots::-webkit-scrollbar { display: none; }
+  .pr-dot {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    min-width: 32px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .pr-dot.st-good { background: rgba(22, 163, 74, 0.16); border-color: #16a34a; color: #15803d; }
+  .pr-dot.st-mid  { background: rgba(217, 119, 6, 0.16); border-color: #d97706; color: #b45309; }
+  .pr-dot.st-low  { background: rgba(220, 38, 38, 0.14); border-color: #dc2626; color: #b91c1c; }
+  html.dark .pr-dot.st-good { color: #4ade80; }
+  html.dark .pr-dot.st-mid  { color: #fbbf24; }
+  html.dark .pr-dot.st-low  { color: #f87171; }
+  .pr-dot.active {
+    background: var(--primary) !important;
+    color: #fff !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  }
+  html.dark .pr-dot.active { color: #0b1120 !important; }
+
+  .pr-slide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .pr-slide-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.3;
+    min-width: 0;
+  }
+  .pr-slide-nav {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pr-img-wrap {
+    position: relative;
+    background: #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .pr-img-wrap img {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    cursor: zoom-in;
+    transition: max-height 0.2s ease;
+  }
+  @media (min-width: 640px) {
+    .pr-img-wrap img { max-height: 360px; }
+  }
+  .pr-img-wrap.collapsed img { max-height: 92px; }
+  .pr-img-toggle {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    border: none;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Practice Mode & Speed Row */
+  .pr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pr-modes {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .pr-mode-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pr-mode-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+  html.dark .pr-mode-btn.active { background: var(--primary); color: #0b1120; }
+
+  .pr-audio-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .pr-speed-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border-radius: 7px;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pr-speed-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* Word-by-word Script Evaluation Surface */
+  .pr-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .pr-leg-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 4px;
+    vertical-align: -1px;
+  }
+  .pr-script-box {
+    font-size: var(--fs);
+    line-height: 1.92;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    user-select: text;
+    position: relative;
+  }
+  .pr-script-box.mode-hidden-active::after {
+    content: "🎭 Chế độ Thuyết trình: Script đang ẩn để bạn tự nhớ. Nhấn 'Bắt đầu nói' — kết quả chấm màu sẽ hiện khi bạn dừng (hoặc nhấn 'Phao cứu sinh').";
+    display: block;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    padding: 18px 8px;
+  }
+  .pr-script-box.mode-hidden-active .pw { display: none; }
+
+  .pw {
+    display: inline;
+    padding: 1px 3px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pw:hover { background: var(--primary-soft); }
+  .pw.pw-ok {
+    background: rgba(22, 163, 74, 0.18);
+    color: #15803d;
+  }
+  html.dark .pw.pw-ok { background: rgba(34, 197, 94, 0.24); color: #86efac; }
+  .pw.pw-near {
+    background: rgba(245, 158, 11, 0.24);
+    color: #b45309;
+    text-decoration: underline wavy #d97706 1.5px;
+    text-underline-offset: 3px;
+  }
+  html.dark .pw.pw-near { background: rgba(245, 158, 11, 0.26); color: #fde68a; }
+  .pw.pw-miss {
+    background: rgba(220, 38, 38, 0.16);
+    color: #b91c1c;
+    text-decoration: underline solid #dc2626 1.5px;
+    text-underline-offset: 3px;
+  }
+  html.dark .pw.pw-miss { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+  .pw.pw-cur {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    background: var(--primary-soft);
+  }
+  .pw.pw-masked {
+    color: transparent !important;
+    background: var(--surface-2) !important;
+    border-bottom: 1.5px dashed var(--text-muted);
+    border-radius: 3px;
+    user-select: none;
+  }
+  .pw.pw-masked.pw-ok,
+  .pw.pw-masked.pw-near,
+  .pw.pw-masked.pw-miss {
+    color: inherit !important;
+    border-bottom: none;
+  }
+  .pw.pw-masked.pw-ok { color: #15803d !important; background: rgba(22, 163, 74, 0.18) !important; }
+  html.dark .pw.pw-masked.pw-ok { color: #86efac !important; background: rgba(34, 197, 94, 0.24) !important; }
+  .pw.pw-masked.pw-near { color: #b45309 !important; background: rgba(245, 158, 11, 0.24) !important; }
+  html.dark .pw.pw-masked.pw-near { color: #fde68a !important; background: rgba(245, 158, 11, 0.26) !important; }
+  .pw.pw-masked.pw-miss { color: #b91c1c !important; background: rgba(220, 38, 38, 0.16) !important; }
+  html.dark .pw.pw-masked.pw-miss { color: #fca5a5 !important; background: rgba(239, 68, 68, 0.25) !important; }
+
+  /* Mic & Action Controls */
+  .pr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .pr-mic-btn {
+    appearance: none;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    transition: transform 0.12s ease, background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pr-mic-btn:active { transform: scale(0.97); }
+  .pr-mic-btn.recording {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+    animation: prPulse 1.4s infinite;
+  }
+  .pr-mic-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+  @keyframes prPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22); }
+    50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.08); }
+  }
+  .pr-timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+  }
+  .pr-status-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Live / Editable Transcript (TAPX-style) */
+  .pr-transcript-area {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .pr-transcript-area:focus { outline: none; border-color: var(--primary); }
+
+  /* Score Result Card (TAPX-style) */
+  .pr-score-card {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .pr-score-card.open { display: block; }
+  .pr-score-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .pr-score-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 19px;
+    flex-shrink: 0;
+    border: 4px solid #94a3b8;
+    background: var(--surface-2);
+  }
+  .pr-score-ring.s-good { border-color: #16a34a; color: #15803d; }
+  .pr-score-ring.s-mid  { border-color: #d97706; color: #b45309; }
+  .pr-score-ring.s-low  { border-color: #dc2626; color: #b91c1c; }
+  html.dark .pr-score-ring.s-good { color: #4ade80; }
+  html.dark .pr-score-ring.s-mid  { color: #fbbf24; }
+  html.dark .pr-score-ring.s-low  { color: #f87171; }
+  .pr-praise { font-size: 15.5px; font-weight: 800; }
+  .pr-sub-msg { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+  .pr-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pr-metric {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .pr-metric-val { font-size: 16px; font-weight: 800; }
+  .pr-metric-lbl { font-size: 11px; color: var(--text-muted); }
+  .pr-fix-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .pr-fix-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .pr-fix-chip.fc-near { border-color: #d97706; background: rgba(245, 158, 11, 0.14); color: #b45309; }
+  .pr-fix-chip.fc-miss { border-color: #dc2626; background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+  html.dark .pr-fix-chip.fc-near { color: #fde68a; }
+  html.dark .pr-fix-chip.fc-miss { color: #fca5a5; }
+
+  /* Fullscreen Slide Zoom Modal */
+  .pr-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .pr-zoom.open { display: flex; }
+  .pr-zoom img {
+    max-width: 100%;
+    max-height: 92vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .pr-zoom-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body class="filter-all">
@@ -605,6 +1042,7 @@
       <button type="button" class="seg-btn" data-script="5">Script 5</button>
       <button type="button" class="seg-btn" data-script="6">Script 6 (Q&amp;A)</button>
       <button type="button" class="seg-btn" data-script="video">🎬 Video</button>
+      <button type="button" class="seg-btn" data-script="practice">🎤 Luyện</button>
     </div>
     <div class="actions">
       <button type="button" class="icon-btn" id="btn-toc" title="Mục lục nhanh">📑<span class="btn-lbl"> Mục lục</span></button>
@@ -929,6 +1367,115 @@
   <div id="video-pane" class="video-pane">
     <iframe id="video-frame" class="video-frame" title="Sentinel AI Video Presentation" allow="autoplay; fullscreen" allowfullscreen></iframe>
   </div>
+
+  <div id="practice-pane" class="practice-pane">
+    <!-- Slide Picker & Progress Strip -->
+    <div class="pr-card">
+      <div class="pr-slide-head">
+        <div class="pr-slide-title" id="pr-slide-title">Slide 1</div>
+        <div class="pr-slide-nav">
+          <button type="button" class="btn-sm" id="pr-prev">←</button>
+          <button type="button" class="btn-sm" id="pr-next">→</button>
+        </div>
+      </div>
+      <div class="pr-dots" id="pr-dots" role="tablist" aria-label="Chọn slide luyện tập"></div>
+      <div class="pr-img-wrap" id="pr-img-wrap" style="margin-top:10px">
+        <img id="pr-slide-img" src="video/images/slide-1.png" alt="Slide 1">
+        <button type="button" class="pr-img-toggle" id="pr-img-toggle">Thu gọn</button>
+      </div>
+    </div>
+
+    <!-- Evaluation Score Card (TAPX-style) -->
+    <div class="pr-score-card" id="pr-score-card" aria-live="polite">
+      <div class="pr-score-top">
+        <div class="pr-score-ring" id="pr-score-ring">--</div>
+        <div style="flex:1;min-width:0">
+          <div class="pr-praise" id="pr-praise">Chưa có kết quả</div>
+          <div class="pr-sub-msg" id="pr-sub-msg"></div>
+        </div>
+        <button type="button" class="btn-sm" id="pr-retry-btn">↻ Luyện lại</button>
+      </div>
+      <div class="pr-metrics">
+        <div class="pr-metric">
+          <div class="pr-metric-val" id="pr-m-acc">—</div>
+          <div class="pr-metric-lbl">Chính xác</div>
+        </div>
+        <div class="pr-metric">
+          <div class="pr-metric-val" id="pr-m-cov">—</div>
+          <div class="pr-metric-lbl">Đã đọc</div>
+        </div>
+        <div class="pr-metric">
+          <div class="pr-metric-val" id="pr-m-wpm">—</div>
+          <div class="pr-metric-lbl">Tốc độ (WPM)</div>
+        </div>
+      </div>
+      <div id="pr-fix-section" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted)">
+          Từ cần luyện lại (chạm để nghe phát âm chuẩn):
+        </div>
+        <div class="pr-fix-wrap" id="pr-fix-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Practice Controls & Live Color-Coded Script -->
+    <div class="pr-card">
+      <div class="pr-toolbar">
+        <div class="pr-modes" role="tablist" aria-label="Chế độ luyện tập">
+          <button type="button" class="pr-mode-btn active" data-pmode="read">👁️ Đọc theo</button>
+          <button type="button" class="pr-mode-btn" data-pmode="hint">🧠 Gợi ý</button>
+          <button type="button" class="pr-mode-btn" data-pmode="hidden">🎭 Tự nhớ</button>
+        </div>
+        <div class="pr-audio-row">
+          <button type="button" class="link-btn" id="pr-play-sample">🔊 Nghe mẫu</button>
+          <button type="button" class="pr-speed-btn" data-prate="0.75">0.75x</button>
+          <button type="button" class="pr-speed-btn active" data-prate="0.88">0.85x</button>
+          <button type="button" class="pr-speed-btn" data-prate="1.0">1.0x</button>
+        </div>
+      </div>
+
+      <audio id="pr-sample-audio" preload="none" style="width:100%;height:34px;margin-bottom:8px;display:none" controls></audio>
+
+      <div class="pr-legend">
+        <span><span class="pr-leg-dot" style="background:#16a34a"></span>Đúng</span>
+        <span><span class="pr-leg-dot" style="background:#d97706"></span>Gần đúng</span>
+        <span><span class="pr-leg-dot" style="background:#dc2626"></span>Bỏ sót / Sai</span>
+        <span><span class="pr-leg-dot" style="background:#2563eb"></span>Đang tới</span>
+        <span>• Chạm vào từ bất kỳ để nghe chuẩn</span>
+      </div>
+
+      <div class="pr-script-box" id="pr-script-box"></div>
+
+      <div class="pr-controls">
+        <button type="button" class="pr-mic-btn" id="pr-mic-btn">
+          <span>🎙️</span><span id="pr-mic-lbl">Bắt đầu nói</span>
+        </button>
+        <button type="button" class="btn-sm" id="pr-lifeline-btn">🛟 Phao cứu sinh</button>
+        <button type="button" class="btn-sm" id="pr-reset-btn">↻ Xóa đánh dấu</button>
+        <button type="button" class="btn-sm" id="pr-playback-btn" style="display:none">🎧 Nghe lại giọng tôi</button>
+        <span class="pr-timer" id="pr-timer">00:00</span>
+      </div>
+      <div class="pr-status-note" id="pr-status-note"></div>
+
+      <details style="margin-top:10px">
+        <summary style="font-size:12.5px;font-weight:600;color:var(--text-muted);cursor:pointer">
+          ✏️ Xem / chỉnh sửa văn bản đã nói &amp; chấm lại (giống SpeakMate TAPX)
+        </summary>
+        <textarea id="pr-transcript" class="pr-transcript-area" rows="3" placeholder="Nội dung bạn nói sẽ hiện tại đây. Nếu môi trường ồn hoặc trình duyệt không hỗ trợ micro, bạn có thể sửa/dán chữ rồi nhấn 'Chấm điểm'."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+          <button type="button" class="btn-sm" id="pr-clear-txt">Xóa chữ</button>
+          <button type="button" class="link-btn" id="pr-grade-btn" style="padding:7px 14px;font-size:13px">✨ Chấm điểm</button>
+        </div>
+      </details>
+
+      <audio id="pr-my-audio" controls style="width:100%;height:34px;margin-top:8px;display:none"></audio>
+    </div>
+  </div>
+
+  <div class="pr-zoom" id="pr-zoom">
+    <button type="button" class="pr-zoom-close" id="pr-zoom-close" aria-label="Đóng">✕</button>
+    <img id="pr-zoom-img" src="" alt="Slide zoom">
+  </div>
+
 </main>
 
 <div class="backdrop" id="backdrop"></div>
@@ -1043,11 +1590,11 @@ const STORAGE_PNUM = "sentinel_pnum_v1";
 
 let learnedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_LEARNED) || "[]"));
 const savedScript = localStorage.getItem(STORAGE_SCRIPT);
-let activeScript = ["1", "2", "3", "4", "5", "6", "video"].includes(savedScript) ? savedScript : "1";
+let activeScript = ["1", "2", "3", "4", "5", "6", "video", "practice"].includes(savedScript) ? savedScript : "1";
 let activeSpan = null;
 let currentFilter = "all";
 let drawerFilter = "all";
-const scrollCache = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, "video": 0 };
+const scrollCache = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, "video": 0, "practice": 0 };
 
 const topbar = document.getElementById("topbar");
 const card = document.getElementById("vocab-card");
@@ -1097,7 +1644,7 @@ function levelLabel(lvl) {
 }
 
 function syncStatsAndLearned() {
-  if (activeScript === "video") return;
+  if (activeScript === "video" || activeScript === "practice") return;
   const meta = SCRIPT_META[activeScript];
   const countKey = "c" + activeScript;
   let learnedInScript = 0;
@@ -1128,7 +1675,10 @@ function setScript(num, preserveScroll = false) {
     b.classList.toggle("active", b.dataset.script === num);
   });
   const isVideo = num === "video";
+  const isPractice = num === "practice";
+  const hideScriptTools = isVideo || isPractice;
   document.body.classList.toggle("mode-video", isVideo);
+  document.body.classList.toggle("mode-practice", isPractice);
   document.getElementById("script-1").classList.toggle("active", num === "1");
   document.getElementById("script-2").classList.toggle("active", num === "2");
   document.getElementById("script-3").classList.toggle("active", num === "3");
@@ -1136,19 +1686,26 @@ function setScript(num, preserveScroll = false) {
   document.getElementById("script-5").classList.toggle("active", num === "5");
   document.getElementById("script-6").classList.toggle("active", num === "6");
   document.getElementById("video-pane").classList.toggle("active", isVideo);
+  document.getElementById("practice-pane").classList.toggle("active", isPractice);
 
-  document.getElementById("btn-toc").style.display = isVideo ? "none" : "";
-  document.getElementById("btn-audio").style.display = isVideo ? "none" : "";
-  document.getElementById("btn-drawer").style.display = isVideo ? "none" : "";
-  document.getElementById("btn-opts").style.display = isVideo ? "none" : "";
+  document.getElementById("btn-toc").style.display = hideScriptTools ? "none" : "";
+  document.getElementById("btn-audio").style.display = hideScriptTools ? "none" : "";
+  document.getElementById("btn-drawer").style.display = hideScriptTools ? "none" : "";
+  document.getElementById("btn-opts").style.display = hideScriptTools ? "none" : "";
 
   if (isVideo) {
     document.getElementById("audio-bar").classList.remove("open");
     document.getElementById("btn-audio").classList.remove("active");
     if (!player.paused) player.pause();
+    if (window._prReady) prStopRecording();
     const vf = document.getElementById("video-frame");
     if (!vf.getAttribute("src")) vf.setAttribute("src", "video/index.html");
+  } else if (isPractice) {
+    document.getElementById("audio-bar").classList.remove("open");
+    document.getElementById("btn-audio").classList.remove("active");
+    if (!player.paused) player.pause();
   } else {
+    if (window._prReady) prStopRecording();
     // Update audio source if user hasn't picked a custom local blob file
     if (!player.dataset.customFile) {
       const audioName = SCRIPT_META[num].audio;
@@ -1548,6 +2105,515 @@ document.querySelectorAll("[data-df]").forEach(btn => {
     renderDrawer();
   });
 });
+
+const PRACTICE_SLIDES = [{"num": 1, "title": "Slide 1: Beyond Retrieval: A Finite State Machine Framework for Zero-Hallucination Legal AI in Smart City E-Government Systems", "short": "Slide 1", "sub": "Beyond Retrieval: A Finite State Machine Framework for Zero-Hallucination Legal AI in Smart City E-Government Systems", "text": "Good morning, everyone. Thank you very much for joining our presentation. My name is Thanh-Thang Tran, from Dong A University, Vietnam. Today, I want to talk about one of the most important questions in Artificial Intelligence right now: How can we make Large Language Models answer accurately, and stop them from hallucinating? In this study—a collaboration between Dong A University and the People's Procuracy of Dak Lak Province—we propose a general Neuro-Symbolic AI framework called Sentinel, and then we put it through a real, high-stakes legal stress test to prove that it works.", "img": "video/images/slide-1.png", "audio": "video/audio/slide_1.mp3"}, {"num": 2, "title": "Slide 2: The General AI Problem: Why Do LLMs & RAG Still Hallucinate?", "short": "Slide 2", "sub": "The General AI Problem: Why Do LLMs & RAG Still Hallucinate?", "text": "Let's start with the central research question at the top of Slide 2. Today, everyone wants to use Generative AI in high-stakes fields—like healthcare, finance, engineering, and e-Government. To reduce errors, most teams use RAG (Retrieval-Augmented Generation) or Chain-of-Thought prompting. Yet in real-world tasks, LLMs still fail. Look at the four cards in the center—pure Neural AI has four universal failure modes. First, Probabilistic Fluency versus Exact Truth: LLMs predict the next likely word. When data is unclear, they paraphrase or make up rules that sound real. Second, Temporal and Version Drift: Vector search treats 1993 and 2024 as similar tokens, so it mixes old outdated rules with active rules. Third, Math and Omission Blindness: Vector embeddings cannot do exact date math, and they cannot retrieve an entity that is missing from the text. Fourth, Context Bleeding and Sycophancy: On long files over 10,000 tokens, LLMs lose focus—and when a user gives a flawed opinion, the AI often agrees just to be polite. As shown at the bottom, the root cause is simple: in standard RAG and prompting, the neural network still holds unchecked final decision authority. Our goal is to move from soft prompting to hard Neuro-Symbolic control.", "img": "video/images/slide-2.png", "audio": "video/audio/slide_2.mp3"}, {"num": 3, "title": "Slide 3: Proposed Solution: Sentinel's General Neuro-Symbolic AI Paradigm", "short": "Slide 3", "sub": "Proposed Solution: Sentinel's General Neuro-Symbolic AI Paradigm", "text": "Slide 3 shows the core idea of our research. Look at the two-column table at the top. On the left, in Standard Open-Loop RAG, you run vector search, feed text into an unconstrained LLM, and let the neural network guess the rules, the math, and the final verdict. That leads to high hallucination and logic drift. Now look on the right—our Sentinel Neuro-Symbolic paradigm. Here, we separate reading from deciding. Neural System 1, the LLM, acts only as a smart reader: it reads unstructured documents and proposes claims. Symbolic System 2, formal math and logic, acts as a strict judge: it verifies every claim, locks the state if evidence is missing, and produces either a verified output or a fail-safe Hold. Look at the dark banner in the middle—this is our golden design principle: Neural Models Read and Propose; Symbolic Logic Verifies and Decides. As shown in the four cards at the bottom, we wrap the LLM inside four general symbolic guardrails: an FSM State Envelope, Temporal and Grounding filters, Exact Math and Entity Graphs, and Dialectic Debate with Boolean Logic.", "img": "video/images/slide-3.png", "audio": "video/audio/slide_3.mp3"}, {"num": 4, "title": "Slide 4: General Framework: Domain-Agnostic 7-Gate FSM Architecture", "short": "Slide 4", "sub": "General Framework: Domain-Agnostic 7-Gate FSM Architecture", "text": "Slide 4 shows our domain-agnostic Sentinel architecture. Look at the left side of the diagram: whether you plug in Vietnamese Land Law, International Arbitration, or Healthcare Compliance, the Sentinel Core in the center stays completely unchanged. Instead of letting an LLM jump straight from input to answer, our Finite State Machine divides reasoning into 7 locked gates, governed by the three axioms at the bottom. Axiom 1, Atomic Execution: Each gate runs as an isolated step and passes forward only clean JSON or table summaries. That stops context bleeding across long documents. Axiom 2, Dual-Key State Lock: To move past any gate, two keys must turn together: the machine proof passes, and a human expert approves. Whenever confidence drops below the threshold, the gate locks immediately. Axiom 3, Dynamic Rollback: If new evidence arrives mid-stream, the engine automatically rolls back to Gate 1 so old conclusions never pollute the final result.", "img": "video/images/slide-4.png", "audio": "video/audio/slide_4.mp3"}, {"num": 5, "title": "Slide 5: General Symbolic Mechanisms I: Version Gating & Verbatim Proof", "short": "Slide 5", "sub": "General Symbolic Mechanisms I: Version Gating & Verbatim Proof", "text": "How do our symbolic rules block hallucinations inside each gate? Slide 5 highlights our first two mechanisms. First, on the left, is our Temporal and Version Validity Tensor M. In almost every field—medicine, tax, engineering, or law—rules have an active start date and repeal date. Before the LLM even starts reasoning, this binary 0-or-1 tensor filters out every inactive rule. Mixing old and new versions becomes mathematically impossible. Second, on the right, follow the 3-Layer Verbatim Verification Flow. Whenever the LLM cites a rule, it must pass three sequential checks. Layer 1: Does the exact section coordinate exist? Layer 2: Is the quoted text character-for-character identical to the source document? Layer 3: Are the required domain keywords inside that quote? Look at the diamond check and the warning bar at the bottom: if any layer fails, V(P) becomes zero, confidence drops to 0%, and Sentinel triggers an Immediate Hold.", "img": "video/images/slide-5.png", "audio": "video/audio/slide_5.mp3"}, {"num": 6, "title": "Slide 6: General Symbolic Mechanisms II: Math, Omission Graphs & Debate", "short": "Slide 6", "sub": "General Symbolic Mechanisms II: Math, Omission Graphs & Debate", "text": "Slide 6 presents our next three columns for fixing math errors, hidden omissions, and user bias. In Column 1, Interval Calculus X: The neural LLM only extracts the start and end timestamps. Symbolic arithmetic then checks exact deadlines. Any deadline violation sets X equal to 0. In Column 2, Hidden-Node Graph Y: Standard RAG can only read names written on the page. Our system extracts explicit entities, then runs relational graph rules to infer hidden nodes—people or documents that must be present even if the text omits them. If a required node is missing, Y equals 0. In Column 3, Bounded Debate and Boolean Funnel F: A Red Team challenger attacks a Blue Team defender. Because every defense must pass our verbatim filter V(P) equal to 1, the AI cannot agree with a false user premise. Finally, the Boolean funnel F combines X, Y, Z, and Omega: if X equals 0 or Y equals 0, deterministic logic overrides any LLM bias. Now look at the dark bar at the bottom: Does this general Neuro-Symbolic architecture survive a brutal, high-stakes real-world stress test?", "img": "video/images/slide-6.png", "audio": "video/audio/slide_6.mp3"}, {"num": 7, "title": "Slide 7: Empirical Validation: Why Multi-Era Land Law Is the Ultimate Testbed", "short": "Slide 7", "sub": "Empirical Validation: Why Multi-Era Land Law Is the Ultimate Testbed", "text": "To answer that question, we chose one of the toughest real-world benchmarks possible: multi-era administrative land law. Look at the top-left box—why is land law the ultimate stress test for AI? Because a single dispute hits all four AI weaknesses at the same time: 40 years of changing laws across five eras (1987, 1993, 2003, 2013, and 2024); strict statutory deadlines requiring exact day counting; hidden stakeholders, such as an unmentioned spouse, co-heir, or bank; and massive dossiers exceeding 10,000 tokens per case. As shown in the bottom-left box and the evaluation pipeline on the right, we built VLA-Land-500—500 cases totaling 14.2 million tokens: 70% real judicial error cases from the People's Procuracy, plus 30% adversarial temporal-paradox traps. We tested three neural baselines directly against Sentinel.", "img": "video/images/slide-7.png", "audio": "video/audio/slide_7.mp3"}, {"num": 8, "title": "Slide 8: Experimental Proof: Dramatic Accuracy Gain & Hallucination Drop", "short": "Slide 8", "sub": "Experimental Proof: Dramatic Accuracy Gain & Hallucination Drop", "text": "Slide 8 shows the experimental results—and the difference is dramatic. Follow the rows of the comparison table from top to bottom. Pure Neural, Zero-Shot GPT-4-Turbo, achieves only 42.1% accurate grounding, with 31.4% hallucinations. Neural plus Vector, Naive RAG, improves to 61.5%, still with 22.8% hallucinations due to cross-era rule mixing. Neural plus Prompt, Open-Loop CoT-RAG, reaches 74.3%, but still suffers 14.2% hallucinations from multi-step drift. Neuro-Symbolic Sentinel, powered by Gemini 3.1 Pro, reaches 96.8% accurate grounding on resolved verdicts, while cutting hallucinations down to just 1.2%! Now look at the three cards with red downward arrows at the bottom. Ambiguous Guessing on incomplete files dropped from 38.5% to 0.0%. Fake Citations dropped to 0.0%, achieving 96.4% alignment with senior human experts. And User Sycophancy plunged from 43.6% down to 2.1%.", "img": "video/images/slide-8.png", "audio": "video/audio/slide_8.mp3"}, {"num": 9, "title": "Slide 9: Why It Works: Mapping Symbolic Modules to AI Failure Elimination", "short": "Slide 9", "sub": "Why It Works: Mapping Symbolic Modules to AI Failure Elimination", "text": "Slide 9 explains why Sentinel achieved those numbers. Every row maps a general AI weakness directly to the symbolic mechanism that solved it. Version and Era Mixing was solved by Validity Tensor M(i,j), gaining plus 35.3% over Naive RAG. Fabricated Citations were eliminated by the 3-Layer Filter V(P), down to 0.0% fake statutes. Missing-Data Guessing was halted by the Confidence Lock below 0.7, dropping from 38.5% to 0.0%. Date and Omission Errors were caught by Interval Calculus and Hidden-Node Graphs, achieving a 100% defect catch on our benchmark. And User Sycophancy was broken by Minimax Debate and Boolean F, dropping from 43.6% to 2.1%. As summarized at the bottom: every accuracy gain comes from replacing a fragile neural guess with an exact symbolic invariant.", "img": "video/images/slide-9.png", "audio": "video/audio/slide_9.mp3"}, {"num": 10, "title": "Slide 10: Case Verification Trace: Sentinel Catching Multi-Step Traps in Action", "short": "Slide 10", "sub": "Case Verification Trace: Sentinel Catching Multi-Step Traps in Action", "text": "Slide 10 walks through a real trace showing Sentinel catching a multi-step trap in action. Look at the test case at the bottom: farm land was allocated in 1993, a house was built in 2005, and in 2024 the city issued an expropriation order naming only the husband—overlooking that he got married in 2001. Standard RAG read the text and missed the absent wife completely. Now follow Sentinel's trace in the sequence diagram and the 5-step chain below. First, Neural Gate S1 reads the messy files and extracts the timeline. Second, Symbolic Tensor M at Gate S2 binds the 2003 and 2024 Land Laws while blocking outdated 1993 rules. Third, the Hidden-Node Graph at Gate S5B links the 2001 marriage to the 2005 asset, detects the uninvited spouse, sets Y equal to 0, and triggers a State Lock! Fourth, Debate at Gate S6 verifies 2024 compensation Decrees 88 and 71. Finally, Boolean Funnel F at Gate S7 sees Y equal to 0 and deterministically enforces Nullification, confirmed by the human inspector.", "img": "video/images/slide-10.png", "audio": "video/audio/slide_10.mp3"}, {"num": 11, "title": "Slide 11: Deployment, Cross-Domain Generalizability & Conclusion", "short": "Slide 11", "sub": "Deployment, Cross-Domain Generalizability & Conclusion", "text": "Finally, Slide 11 highlights practical deployment and universal impact. First, look at the top block—Efficient, Privacy-Preserving Deployment. We deploy Sentinel via Gemini 3.1 Pro Custom Gem System Instructions with zero external API cost, keeping sensitive government dossiers safely inside the workspace. Atomic state isolation keeps memory at 12,000 to 28,000 tokens per gate—under 3% of the 1-million-token window. Auditing a complex file drops from 4 to 6 hours manually down to 60 to 90 seconds automated, or 3 to 5 minutes with human sign-off. And on 8.6% of files with missing receipts or blurry scans, Sentinel triggers a safe Conservative Hold instead of guessing. Second, look at the middle block—A Universal Blueprint for Reliable AI. Although we validated Sentinel on land law, you only swap the domain rule table to deploy it elsewhere: in Healthcare, Hidden-Node Graphs catch missing allergy or drug-interaction checks; in Finance and Tax Auditing, Tensor M isolates multi-year tax codes and delta-t checks filing deadlines; in Smart Cities, structured JSON verdicts plug directly into Urban Digital Twins. In conclusion: Bounding LLMs inside a Neuro-Symbolic Finite State Machine cuts hallucinations to 1.2% and blind guessing to 0.0%—giving us a practical blueprint for trustworthy AI. Thank you very much for your attention! I look forward to your questions.", "img": "video/images/slide-11.png", "audio": "video/audio/slide_11.mp3"}];
+
+/* ==================== Presentation Practice (TAPX-inspired) ==================== */
+const PR_STORAGE_SCORES = "sentinel_practice_scores_v1";
+let prIdx = 0;
+let prMode = "read"; // "read" | "hint" | "hidden"
+let prRate = 0.88;
+let prScores = JSON.parse(localStorage.getItem(PR_STORAGE_SCORES) || "{}");
+let prTokens = [];
+let prRecognition = null;
+let prRecording = false;
+let prUserStopped = false;
+let prFinalText = "";
+let prStartTime = 0;
+let prTimerHandle = null;
+let prEvaluated = false;
+let prMediaRec = null;
+let prAudioChunks = [];
+let prMyAudioUrl = "";
+
+const prEl = {
+  dots: document.getElementById("pr-dots"),
+  title: document.getElementById("pr-slide-title"),
+  img: document.getElementById("pr-slide-img"),
+  imgWrap: document.getElementById("pr-img-wrap"),
+  imgToggle: document.getElementById("pr-img-toggle"),
+  scriptBox: document.getElementById("pr-script-box"),
+  sampleAudio: document.getElementById("pr-sample-audio"),
+  micBtn: document.getElementById("pr-mic-btn"),
+  micLbl: document.getElementById("pr-mic-lbl"),
+  timer: document.getElementById("pr-timer"),
+  status: document.getElementById("pr-status-note"),
+  transcript: document.getElementById("pr-transcript"),
+  scoreCard: document.getElementById("pr-score-card"),
+  scoreRing: document.getElementById("pr-score-ring"),
+  praise: document.getElementById("pr-praise"),
+  subMsg: document.getElementById("pr-sub-msg"),
+  mAcc: document.getElementById("pr-m-acc"),
+  mCov: document.getElementById("pr-m-cov"),
+  mWpm: document.getElementById("pr-m-wpm"),
+  fixSec: document.getElementById("pr-fix-section"),
+  fixWrap: document.getElementById("pr-fix-wrap"),
+  playbackBtn: document.getElementById("pr-playback-btn"),
+  myAudio: document.getElementById("pr-my-audio"),
+  zoom: document.getElementById("pr-zoom"),
+  zoomImg: document.getElementById("pr-zoom-img"),
+};
+
+function prNorm(w) {
+  return String(w || "")
+    .toLowerCase()
+    .replace(/['’‘]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function prLevenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) dp[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = tmp;
+    }
+  }
+  return dp[b.length];
+}
+
+function prSim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const maxL = Math.max(a.length, b.length);
+  return (maxL - prLevenshtein(a, b)) / maxL;
+}
+
+const PR_STOPWORDS = new Set([
+  "the","a","an","is","are","was","were","be","to","of","and","in","that","it","for",
+  "on","with","as","by","at","this","from","or","but","not","we","our","you","your",
+  "they","their","can","will","so","if","has","have","into","very","just","only","also",
+  "which","when","then","than","now","all","each","its","more","most","even","still","that"
+]);
+
+function prIsAnchorWord(raw, norm, idx) {
+  if (idx === 0) return true;
+  if (/\d/.test(raw)) return true;
+  if (raw.length >= 8) return true;
+  if (/^[A-Z]/.test(raw) && !PR_STOPWORDS.has(norm)) return true;
+  return !PR_STOPWORDS.has(norm) && idx % 3 === 0;
+}
+
+function prRenderDots() {
+  prEl.dots.innerHTML = PRACTICE_SLIDES.map((s, i) => {
+    const sc = prScores[s.num];
+    let cls = "";
+    if (typeof sc === "number") cls = sc >= 85 ? "st-good" : sc >= 60 ? "st-mid" : "st-low";
+    const title = typeof sc === "number" ? `Slide ${s.num} (Tốt nhất: ${sc}%)` : `Slide ${s.num}`;
+    return `<button type="button" class="pr-dot ${cls} ${i === prIdx ? "active" : ""}" data-pslide="${i}" title="${title}">${s.num}</button>`;
+  }).join("");
+}
+
+function prRenderScript(words) {
+  prTokens = words.map(raw => ({ raw, norm: prNorm(raw), state: "todo" }));
+  prEl.scriptBox.innerHTML = prTokens.map((t, i) => {
+    const mask = prMode === "hint" && !prIsAnchorWord(t.raw, t.norm, i);
+    return `<span class="pw ${mask ? "pw-masked" : ""}" data-pi="${i}">${escHtml(t.raw)}</span> `;
+  }).join("");
+  prApplyModeClass();
+}
+
+function prApplyModeClass() {
+  const hideNow = prMode === "hidden" && !prEvaluated;
+  prEl.scriptBox.classList.toggle("mode-hidden-active", hideNow);
+  prEl.scriptBox.querySelectorAll(".pw").forEach((el, i) => {
+    const t = prTokens[i];
+    if (!t) return;
+    const mask = prMode === "hint" && !prIsAnchorWord(t.raw, t.norm, i);
+    el.classList.toggle("pw-masked", mask);
+  });
+}
+
+function prLoadSlide(index) {
+  prStopRecording();
+  prIdx = (index + PRACTICE_SLIDES.length) % PRACTICE_SLIDES.length;
+  const s = PRACTICE_SLIDES[prIdx];
+  prEvaluated = false;
+  prFinalText = "";
+  prEl.transcript.value = "";
+  prEl.timer.textContent = "00:00";
+  prEl.scoreCard.classList.remove("open");
+  prEl.title.textContent = s.title;
+  prEl.img.src = s.img;
+  prEl.img.alt = s.title;
+  prEl.sampleAudio.pause();
+  prEl.sampleAudio.src = s.audio;
+  prEl.sampleAudio.playbackRate = prRate;
+  prEl.sampleAudio.style.display = "none";
+
+  // Split on whitespace, em-dash, en-dash, and hyphens so compounds like "center—pure" or "real-world" match cleanly
+  const words = s.text.replace(/[—–]+/g, " ").split(/[\s-]+/).filter(Boolean);
+  prRenderScript(words);
+  prRenderDots();
+  prEl.status.textContent = prRecognition
+    ? `Sẵn sàng luyện Slide ${s.num}/11 (${words.length} từ). Nhấn "Bắt đầu nói".`
+    : "Trình duyệt chưa hỗ trợ Micro Web Speech (hãy dùng Chrome/Edge hoặc dán văn bản vào ô bên dưới).";
+}
+
+function prAlignAndColor(spokenRaw, isFinalPass) {
+  const spWords = String(spokenRaw || "")
+    .replace(/[—–-]+/g, " ")
+    .split(/\s+/)
+    .map(prNorm)
+    .filter(Boolean);
+
+  const states = new Array(prTokens.length).fill("todo");
+  let ti = 0;
+  let si = 0;
+  let okCount = 0;
+  let nearCount = 0;
+
+  while (ti < prTokens.length && si < spWords.length) {
+    const tn = prTokens[ti].norm;
+    if (!tn) {
+      states[ti] = "ok";
+      ti++;
+      continue;
+    }
+    const sn = spWords[si];
+    const sim = prSim(tn, sn);
+    if (sim >= 0.99 || (tn.length >= 4 && sn === tn)) {
+      states[ti] = "ok";
+      okCount++;
+      ti++;
+      si++;
+    } else if (sim >= 0.65) {
+      states[ti] = "near";
+      nearCount++;
+      ti++;
+      si++;
+    } else {
+      // Look ahead up to 5 words in target (skipped word) or 3 words in spoken (extra filler word)
+      let foundT = -1;
+      for (let k = 1; k <= 5 && ti + k < prTokens.length; k++) {
+        if (prSim(prTokens[ti + k].norm, sn) >= 0.78) { foundT = k; break; }
+      }
+      let foundS = -1;
+      for (let k = 1; k <= 3 && si + k < spWords.length; k++) {
+        if (prSim(tn, spWords[si + k]) >= 0.78) { foundS = k; break; }
+      }
+      if (foundT !== -1 && (foundS === -1 || foundT <= foundS)) {
+        for (let m = 0; m < foundT; m++) states[ti + m] = "miss";
+        ti += foundT;
+      } else if (foundS !== -1) {
+        si += foundS;
+      } else {
+        states[ti] = "miss";
+        ti++;
+        si++;
+      }
+    }
+  }
+
+  // Keep unread trailing words neutral ("todo") instead of painting the whole remaining slide red!
+  if (!isFinalPass && ti < prTokens.length) {
+    states[ti] = states[ti] === "todo" ? "todo" : states[ti];
+  }
+
+  const spans = prEl.scriptBox.querySelectorAll(".pw");
+  spans.forEach((el, i) => {
+    const st = states[i];
+    prTokens[i].state = st;
+    el.classList.remove("pw-ok", "pw-near", "pw-miss", "pw-cur");
+    if (st === "ok") el.classList.add("pw-ok");
+    else if (st === "near") el.classList.add("pw-near");
+    else if (st === "miss") el.classList.add("pw-miss");
+  });
+  if (!isFinalPass && ti < spans.length) {
+    spans[ti].classList.add("pw-cur");
+    spans[ti].scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  return { okCount, nearCount, reached: ti, total: prTokens.length, spCount: spWords.length };
+}
+
+function prShowScore(stats) {
+  const s = PRACTICE_SLIDES[prIdx];
+  const validTotal = prTokens.filter(t => t.norm).length || 1;
+  const reachedValid = prTokens.slice(0, stats.reached).filter(t => t.norm).length || 1;
+  const denom = stats.reached >= validTotal * 0.9 ? validTotal : reachedValid;
+  const weightedOk = stats.okCount + stats.nearCount * 0.6;
+  const accPct = Math.min(100, Math.round((weightedOk / denom) * 100));
+  const covPct = Math.round((Math.min(stats.reached, validTotal) / validTotal) * 100);
+  const elapsedSec = prStartTime ? Math.max(1, (Date.now() - prStartTime) / 1000) : 0;
+  const wpm = elapsedSec > 2 ? Math.round((stats.spCount / elapsedSec) * 60) : 0;
+
+  // Save best score
+  const prevBest = prScores[s.num] || 0;
+  if (accPct > prevBest) {
+    prScores[s.num] = accPct;
+    localStorage.setItem(PR_STORAGE_SCORES, JSON.stringify(prScores));
+    prRenderDots();
+  }
+
+  prEl.scoreRing.textContent = accPct + "%";
+  prEl.scoreRing.className = "pr-score-ring " + (accPct >= 85 ? "s-good" : accPct >= 60 ? "s-mid" : "s-low");
+  if (accPct >= 85) {
+    prEl.praise.textContent = "🎉 Xuất sắc! Phát âm rất chuẩn!";
+    prEl.subMsg.textContent = "Bạn đã sẵn sàng trình bày Slide này trước hội thảo.";
+  } else if (accPct >= 60) {
+    prEl.praise.textContent = "👍 Khá tốt! Luyện thêm vài từ vàng/đỏ nhé.";
+    prEl.subMsg.textContent = "Chạm vào từng từ bên dưới để nghe phát âm chuẩn en-US.";
+  } else {
+    prEl.praise.textContent = "💪 Mới bắt đầu — thử chế độ Đọc theo & Nghe mẫu!";
+    prEl.subMsg.textContent = "Tốc độ gợi ý khi thuyết trình hội thảo: 110–145 WPM.";
+  }
+
+  prEl.mAcc.textContent = accPct + "%";
+  prEl.mCov.textContent = `${stats.okCount + stats.nearCount}/${validTotal}`;
+  prEl.mWpm.textContent = wpm ? String(wpm) : "—";
+
+  // List unique near/miss words to fix
+  const seen = new Set();
+  const toFix = [];
+  for (const t of prTokens) {
+    if ((t.state === "near" || t.state === "miss") && t.norm && !seen.has(t.norm)) {
+      seen.add(t.norm);
+      toFix.push(t);
+    }
+  }
+  if (toFix.length) {
+    prEl.fixSec.style.display = "block";
+    prEl.fixWrap.innerHTML = toFix.slice(0, 24).map(t =>
+      `<button type="button" class="pr-fix-chip ${t.state === "near" ? "fc-near" : "fc-miss"}" data-pfix="${escHtml(t.raw)}">🔊 ${escHtml(t.raw)}</button>`
+    ).join("");
+  } else {
+    prEl.fixSec.style.display = "none";
+  }
+
+  prEl.scoreCard.classList.add("open");
+  prEl.scoreCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function prInitSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    prEl.micBtn.disabled = true;
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 1;
+
+  rec.onstart = () => {
+    const isResume = prRecording && !prUserStopped;
+    prRecording = true;
+    prEvaluated = false;
+    prApplyModeClass();
+    if (!isResume) {
+      prFinalText = prEl.transcript.value.trim() ? prEl.transcript.value.trim() + " " : "";
+      prStartTime = Date.now();
+    }
+    prEl.micBtn.classList.add("recording");
+    prEl.micLbl.textContent = "Dừng & Chấm điểm";
+    prEl.status.textContent = "🔴 Đang nghe tiếng Anh... (ngắt nghỉ ngắn vẫn tự tiếp tục)";
+    clearInterval(prTimerHandle);
+    prTimerHandle = setInterval(() => {
+      const sec = Math.floor((Date.now() - prStartTime) / 1000);
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      prEl.timer.textContent = `${m}:${s}`;
+    }, 500);
+  };
+
+  rec.onresult = (ev) => {
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const tr = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) prFinalText += tr + " ";
+      else interim += tr;
+    }
+    const combined = (prFinalText + interim).trim();
+    prEl.transcript.value = combined;
+    if (prMode !== "hidden") prAlignAndColor(combined, false);
+  };
+
+  rec.onerror = (ev) => {
+    if (ev.error === "not-allowed") {
+      prEl.status.textContent = "Bạn chưa cấp quyền Micro. Hãy cho phép Micro hoặc dán chữ vào ô chỉnh sửa.";
+    }
+  };
+
+  rec.onend = () => {
+    if (prRecording && !prUserStopped) {
+      // Chrome auto-stopped after a brief pause — auto-resume without losing progress or turning words red
+      setTimeout(() => {
+        if (prRecording && !prUserStopped) {
+          try { rec.start(); } catch (e) {}
+        }
+      }, 150);
+    }
+  };
+
+  prRecognition = rec;
+}
+
+function prStartMediaRec() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    prAudioChunks = [];
+    prMediaRec = new MediaRecorder(stream);
+    prMediaRec.ondataavailable = e => { if (e.data.size > 0) prAudioChunks.push(e.data); };
+    prMediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (prMyAudioUrl) URL.revokeObjectURL(prMyAudioUrl);
+      const blob = new Blob(prAudioChunks, { type: "audio/webm" });
+      prMyAudioUrl = URL.createObjectURL(blob);
+      prEl.myAudio.src = prMyAudioUrl;
+      prEl.playbackBtn.style.display = "";
+    };
+    prMediaRec.start();
+  }).catch(() => {});
+}
+
+function prFinishRecording() {
+  prRecording = false;
+  clearInterval(prTimerHandle);
+  prEl.micBtn.classList.remove("recording");
+  prEl.micLbl.textContent = "Bắt đầu nói";
+  try { if (prMediaRec && prMediaRec.state !== "inactive") prMediaRec.stop(); } catch (e) {}
+
+  const spoken = prEl.transcript.value.trim();
+  if (spoken) {
+    prEvaluated = true;
+    prApplyModeClass();
+    const stats = prAlignAndColor(spoken, true);
+    prShowScore(stats);
+    prEl.status.textContent = "✓ Đã chấm điểm! Chạm vào từ vàng/đỏ để nghe phát âm chuẩn.";
+  } else {
+    prEl.status.textContent = "Chưa ghi nhận được câu nào. Hãy thử nói gần micro hơn.";
+  }
+}
+
+function prStopRecording() {
+  prUserStopped = true;
+  if (!prRecording) return;
+  prRecording = false;
+  clearInterval(prTimerHandle);
+  try { if (prRecognition) prRecognition.stop(); } catch (e) {}
+  try { if (prMediaRec && prMediaRec.state !== "inactive") prMediaRec.stop(); } catch (e) {}
+  prEl.micBtn.classList.remove("recording");
+  prEl.micLbl.textContent = "Bắt đầu nói";
+}
+
+// Event bindings
+prEl.micBtn.addEventListener("click", () => {
+  if (!prRecognition) return;
+  if (prRecording) {
+    prUserStopped = true;
+    try { prRecognition.stop(); } catch (e) {}
+    prFinishRecording();
+  } else {
+    prUserStopped = false;
+    prEl.sampleAudio.pause();
+    prEl.scoreCard.classList.remove("open");
+    try { prRecognition.start(); } catch (e) {}
+    prStartMediaRec();
+  }
+});
+
+prEl.dots.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-pslide]");
+  if (btn) prLoadSlide(parseInt(btn.dataset.pslide, 10));
+});
+document.getElementById("pr-prev").addEventListener("click", () => prLoadSlide(prIdx - 1));
+document.getElementById("pr-next").addEventListener("click", () => prLoadSlide(prIdx + 1));
+
+prEl.imgToggle.addEventListener("click", () => {
+  const c = prEl.imgWrap.classList.toggle("collapsed");
+  prEl.imgToggle.textContent = c ? "Mở rộng" : "Thu gọn";
+});
+prEl.img.addEventListener("click", () => {
+  prEl.zoomImg.src = prEl.img.src;
+  prEl.zoom.classList.add("open");
+});
+document.getElementById("pr-zoom-close").addEventListener("click", () => prEl.zoom.classList.remove("open"));
+prEl.zoom.addEventListener("click", (e) => { if (e.target === prEl.zoom) prEl.zoom.classList.remove("open"); });
+
+document.querySelectorAll("[data-pmode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-pmode]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    prMode = btn.dataset.pmode;
+    prApplyModeClass();
+  });
+});
+
+document.querySelectorAll("[data-prate]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-prate]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    prRate = parseFloat(btn.dataset.prate);
+    prEl.sampleAudio.playbackRate = prRate;
+  });
+});
+
+document.getElementById("pr-play-sample").addEventListener("click", () => {
+  prStopRecording();
+  prEl.sampleAudio.style.display = "block";
+  prEl.sampleAudio.playbackRate = prRate;
+  if (prEl.sampleAudio.paused) prEl.sampleAudio.play().catch(() => {});
+  else prEl.sampleAudio.pause();
+});
+
+document.getElementById("pr-lifeline-btn").addEventListener("click", () => {
+  // Peek next 8 words in script & speak them slowly
+  let start = prTokens.findIndex(t => t.state === "todo" || t.state === "miss");
+  if (start < 0) start = 0;
+  const peekWords = prTokens.slice(start, start + 8);
+  const phrase = peekWords.map(t => t.raw).join(" ");
+  prEl.status.textContent = `🛟 Gợi ý tiếp theo: “${phrase}”`;
+  speakWord(phrase);
+  if (prMode === "hidden") {
+    prEl.scriptBox.classList.remove("mode-hidden-active");
+    setTimeout(() => { if (!prEvaluated && prMode === "hidden") prApplyModeClass(); }, 4500);
+  }
+});
+
+document.getElementById("pr-reset-btn").addEventListener("click", () => prLoadSlide(prIdx));
+document.getElementById("pr-retry-btn").addEventListener("click", () => prLoadSlide(prIdx));
+
+prEl.playbackBtn.addEventListener("click", () => {
+  prEl.myAudio.style.display = "block";
+  prEl.myAudio.play().catch(() => {});
+});
+
+document.getElementById("pr-clear-txt").addEventListener("click", () => {
+  prEl.transcript.value = "";
+});
+document.getElementById("pr-grade-btn").addEventListener("click", () => {
+  const txt = prEl.transcript.value.trim();
+  if (!txt) return;
+  prEvaluated = true;
+  prApplyModeClass();
+  const stats = prAlignAndColor(txt, true);
+  prShowScore(stats);
+});
+
+prEl.scriptBox.addEventListener("click", (e) => {
+  const pw = e.target.closest(".pw");
+  if (!pw) return;
+  speakWord(pw.textContent);
+});
+prEl.fixWrap.addEventListener("click", (e) => {
+  const fc = e.target.closest("[data-pfix]");
+  if (fc) speakWord(fc.dataset.pfix);
+});
+
+window._prReady = true;
+prInitSpeech();
+prLoadSlide(0);
+
 </script>
 </body>
 </html>

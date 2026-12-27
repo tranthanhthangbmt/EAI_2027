@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakMate AI — Trợ lý luyện nói &amp; phản xạ Tiếng Anh</title>
+  <meta
+    name="description"
+    content="SpeakMate AI giúp học sinh phổ thông và người mới bắt đầu luyện phản xạ nghe-nói tiếng Anh 24/7 với sửa lỗi tức thì bằng tiếng Việt."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎙️</div>
+        <div>
+          <div class="brand-name">SpeakMate AI</div>
+          <div class="brand-tagline">Luyện nói &amp; phản xạ tiếng Anh cá nhân hóa</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="aiStatusBadge" class="status-pill status-checking" title="Trạng thái kết nối AI">
+          Đang kiểm tra AI...
+        </span>
+        <button id="shareTopicBtn" class="btn btn-ghost btn-sm" type="button" title="Sao chép link giao bài cho học sinh">
+          🔗 Giao bài
+        </button>
+        <button id="summaryBtn" class="btn btn-ghost btn-sm" type="button" title="Xem tổng kết buổi luyện tập">
+          📊 Tổng kết (<span id="turnCountBadge">0</span>)
+        </button>
+        <button id="settingsBtn" class="btn btn-ghost btn-sm" type="button" title="Cài đặt giọng đọc &amp; API">
+          ⚙️ Cài đặt
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left Sidebar: Topic & Level Config -->
+      <aside class="sidebar card">
+        <section class="config-section">
+          <h2 class="section-title">1. Chọn trình độ</h2>
+          <div id="levelSelector" class="level-grid" role="radiogroup" aria-label="Chọn trình độ">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+
+        <section class="config-section">
+          <div class="section-header-row">
+            <h2 class="section-title">2. Chọn chủ đề</h2>
+            <span class="mini-note">4 chủ đề cốt lõi</span>
+          </div>
+          <div id="topicList" class="topic-list">
+            <!-- Rendered by app.js -->
+          </div>
+          <div id="customTopicBox" class="custom-topic-box hidden">
+            <label for="customTopicInput" class="field-label">Chủ đề bạn muốn luyện:</label>
+            <div class="custom-topic-row">
+              <input
+                id="customTopicInput"
+                type="text"
+                class="text-input"
+                placeholder="VD: Traveling, My Pet, Tet Holiday..."
+                maxlength="80"
+              />
+              <button id="applyCustomTopicBtn" class="btn btn-primary btn-sm" type="button">Bắt đầu</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="config-section">
+          <h2 class="section-title">3. Tốc độ nghe (Chuẩn Mỹ)</h2>
+          <div class="speed-group" role="group" aria-label="Tốc độ phát âm">
+            <button class="speed-btn" data-rate="0.72" type="button">🐢 0.7x Chậm</button>
+            <button class="speed-btn active" data-rate="0.88" type="button">🚶 0.85x Vừa</button>
+            <button class="speed-btn" data-rate="1.0" type="button">⚡ 1.0x Chuẩn</button>
+          </div>
+          <label class="toggle-row">
+            <input id="autoPlayToggle" type="checkbox" checked />
+            <span>Tự động đọc câu hỏi mới</span>
+          </label>
+        </section>
+
+        <div class="privacy-note">
+          🔒 <strong>Bảo mật học sinh:</strong> Không lưu file ghi âm trên máy chủ. Mọi hội thoại chỉ xử lý trong phiên học.
+        </div>
+      </aside>
+
+      <!-- Right Arena: Active Reflex Practice -->
+      <section class="practice-arena">
+        <!-- Session Stats Bar -->
+        <div class="stats-bar card">
+          <div class="stat-item">
+            <span class="stat-label">Chủ đề</span>
+            <strong id="activeTopicLabel" class="stat-value">My Family</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Trình độ</span>
+            <strong id="activeLevelLabel" class="stat-value">Mới bắt đầu</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Điểm TB</span>
+            <strong id="avgScoreLabel" class="stat-value">— / 10</strong>
+          </div>
+          <div class="stat-actions">
+            <button id="resetSessionBtn" class="btn btn-ghost btn-sm" type="button">🔄 Làm mới phiên</button>
+          </div>
+        </div>
+
+        <!-- Current AI Tutor Question Card -->
+        <article class="tutor-card card">
+          <div class="tutor-header">
+            <div class="tutor-avatar">🤖 SpeakMate Gia sư</div>
+            <div class="tutor-controls">
+              <button id="listenQuestionBtn" class="btn btn-secondary btn-sm" type="button">
+                🔊 Nghe câu hỏi
+              </button>
+              <button id="toggleViQuestionBtn" class="btn btn-ghost btn-sm" type="button">
+                👁️ Dịch nghĩa
+              </button>
+            </div>
+          </div>
+
+          <p id="questionEn" class="question-en">
+            How many people are there in your family?
+          </p>
+          <p id="questionVi" class="question-vi hidden">
+            Gia đình bạn có bao nhiêu người?
+          </p>
+
+          <!-- Phao cứu sinh (Lifeline Hint) -->
+          <div class="lifeline-bar">
+            <button id="lifelineBtn" class="btn btn-lifeline" type="button">
+              🛟 Phao cứu sinh (Gợi ý mẫu câu)
+            </button>
+          </div>
+
+          <div id="lifelinePanel" class="lifeline-panel hidden">
+            <div class="lifeline-row">
+              <div>
+                <div class="lifeline-label">Mẫu câu gợi ý:</div>
+                <div id="hintTemplate" class="hint-template"></div>
+                <div id="hintVi" class="hint-vi"></div>
+              </div>
+              <button id="listenSampleBtn" class="btn btn-ghost btn-sm" type="button">
+                🔊 Nghe câu mẫu
+              </button>
+            </div>
+            <div id="vocabChips" class="vocab-chips"></div>
+          </div>
+        </article>
+
+        <!-- Student Speech & Quick Edit Card -->
+        <article class="input-card card">
+          <div class="input-header">
+            <span class="input-title">🎤 Câu trả lời của bạn (Tiếng Anh)</span>
+            <span id="speechSupportNote" class="speech-support-note"></span>
+          </div>
+
+          <div class="mic-row">
+            <button id="micBtn" class="mic-btn" type="button" aria-pressed="false">
+              <span class="mic-icon">🎙️</span>
+              <span id="micBtnText">Nhấn để nói tiếng Anh</span>
+            </button>
+            <div id="recordingIndicator" class="recording-indicator hidden">
+              <span class="pulse-dot"></span> Đang nghe... hãy nói rõ ràng nhé!
+            </div>
+          </div>
+
+          <label for="answerInput" class="sr-only">Chỉnh sửa hoặc nhập câu trả lời tiếng Anh</label>
+          <textarea
+            id="answerInput"
+            class="answer-textarea"
+            rows="3"
+            placeholder="Nội dung bạn nói sẽ hiện ở đây (bạn có thể sửa nhanh nếu ồn hoặc gõ trực tiếp bằng bàn phím)..."
+            maxlength="500"
+          ></textarea>
+
+          <div class="input-footer">
+            <span class="helper-tip">💡 Mẹo: Có thể nhấn <strong>Chỉnh sửa</strong> trước khi gửi nếu micro nghe nhầm.</span>
+            <div class="send-actions">
+              <button id="clearInputBtn" class="btn btn-ghost btn-sm" type="button">Xóa</button>
+              <button id="sendAnswerBtn" class="btn btn-primary" type="button">
+                Gửi &amp; Chấm phản xạ ✨
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Instant AI Feedback Card -->
+        <article id="feedbackCard" class="feedback-card card hidden" aria-live="polite">
+          <div class="feedback-top">
+            <div class="score-badge">
+              <span class="score-number" id="scoreNumber">8</span>
+              <span class="score-max">/10</span>
+            </div>
+            <div class="praise-block">
+              <div id="praiseText" class="praise-text">Tuyệt vời!</div>
+              <div id="latencyMeta" class="latency-meta"></div>
+            </div>
+            <button id="nextQuestionBtn" class="btn btn-primary btn-sm" type="button">
+              Câu tiếp theo ➜
+            </button>
+          </div>
+
+          <div class="feedback-grid">
+            <div class="feedback-box feedback-corrected">
+              <div class="box-header">
+                <span>✅ Câu chuẩn &amp; tự nhiên hơn</span>
+                <button id="listenCorrectedBtn" class="btn btn-ghost btn-xs" type="button">
+                  🔊 Nghe &amp; Nhại âm
+                </button>
+              </div>
+              <p id="correctedSentence" class="corrected-text"></p>
+              <p id="naturalAlternative" class="alternative-text"></p>
+            </div>
+
+            <div class="feedback-box feedback-explain">
+              <div class="box-header">
+                <span>💡 Giải thích &amp; Sửa lỗi (Tiếng Việt)</span>
+              </div>
+              <p id="vietnameseExplanation" class="explain-text"></p>
+              <p id="grammarTip" class="grammar-tip"></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Recent History Preview -->
+        <section id="historySection" class="history-section card hidden">
+          <div class="section-header-row">
+            <h2 class="section-title">Lịch sử hội thoại trong phiên</h2>
+            <button id="copyReportBtn" class="btn btn-secondary btn-xs" type="button">
+              📋 Sao chép báo cáo gửi giáo viên
+            </button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>
+        <strong>SpeakMate AI</strong> — Dự án AI Innovation Challenge 2026 (Trường Đại học Đông Á – Phân hiệu Đắk Lắk, Lớp EL26M)
+      </span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close-modal="settingsModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">⚙️ Cài đặt SpeakMate AI</h3>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-modal="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="voiceSelect" class="field-label">Giọng đọc tiếng Anh (Text-to-Speech):</label>
+          <select id="voiceSelect" class="text-input"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="customKeyInput" class="field-label">
+            Google Gemini API Key cá nhân (Tùy chọn — chỉ dùng khi máy chủ chưa cấu hình key):
+          </label>
+          <input
+            id="customKeyInput"
+            type="password"
+            class="text-input"
+            placeholder="AIzaSy... (để trống nếu dùng AI mặc định của hệ thống)"
+          />
+          <p class="field-help">
+            Key chỉ lưu tạm trên trình duyệt của bạn (`localStorage`), không lưu trên máy chủ.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div id="summaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-backdrop" data-close-modal="summaryModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3 id="summaryTitle">📊 Tổng kết buổi luyện phản xạ</h3>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-modal="summaryModal">✕</button>
+      </div>
+      <div id="summaryBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="modalCopyReportBtn" class="btn btn-secondary" type="button">📋 Sao chép báo cáo</button>
+        <button class="btn btn-primary" type="button" data-close-modal="summaryModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

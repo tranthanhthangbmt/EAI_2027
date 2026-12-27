@@ -1,0 +1,15 @@
+# Dependencies & build
+node_modules/
+.wrangler/
+dist/
+
+# Environment & secrets (NEVER commit API keys)
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
