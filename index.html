@@ -616,6 +616,21 @@
     .pr-card { padding: 16px; margin-bottom: 12px; }
   }
 
+
+  .pr-ver-sel {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .pr-ver-sel:focus { outline: none; border-color: var(--primary); }
+
   /* Slide progress strip (1..11) */
   .pr-dots {
     display: flex;
@@ -1372,7 +1387,7 @@
     <!-- Slide Picker & Progress Strip -->
     <div class="pr-card">
       <div class="pr-slide-head">
-        <div class="pr-slide-title" id="pr-slide-title">Slide 1</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0"><div class="pr-slide-title" id="pr-slide-title">Slide 1</div><select id="pr-version-sel" class="pr-ver-sel" aria-label="Chọn phiên bản script thuyết trình"><option value="v1">V1 · Đầy đủ (Gốc)</option><option value="v2">V2 · Ngắn gọn (Theo Script 3)</option></select></div>
         <div class="pr-slide-nav">
           <button type="button" class="btn-sm" id="pr-prev">←</button>
           <button type="button" class="btn-sm" id="pr-next">→</button>
@@ -1427,6 +1442,7 @@
         </div>
         <div class="pr-audio-row">
           <button type="button" class="link-btn" id="pr-play-sample">🔊 Nghe mẫu</button>
+          <select id="pr-voice-sel" class="pr-ver-sel" style="display:none;max-width:190px;font-size:11.5px;padding:4px 6px" aria-label="Chọn giọng đọc V2"></select>
           <button type="button" class="pr-speed-btn" data-prate="0.75">0.75x</button>
           <button type="button" class="pr-speed-btn active" data-prate="0.88">0.85x</button>
           <button type="button" class="pr-speed-btn" data-prate="1.0">1.0x</button>
@@ -2109,11 +2125,18 @@ document.querySelectorAll("[data-df]").forEach(btn => {
 const PRACTICE_SLIDES = [{"num": 1, "title": "Slide 1: Beyond Retrieval: A Finite State Machine Framework for Zero-Hallucination Legal AI in Smart City E-Government Systems", "short": "Slide 1", "sub": "Beyond Retrieval: A Finite State Machine Framework for Zero-Hallucination Legal AI in Smart City E-Government Systems", "text": "Good morning, everyone. Thank you very much for joining our presentation. My name is Thanh-Thang Tran, from Dong A University, Vietnam. Today, I want to talk about one of the most important questions in Artificial Intelligence right now: How can we make Large Language Models answer accurately, and stop them from hallucinating? In this study—a collaboration between Dong A University and the People's Procuracy of Dak Lak Province—we propose a general Neuro-Symbolic AI framework called Sentinel, and then we put it through a real, high-stakes legal stress test to prove that it works.", "img": "video/images/slide-1.png", "audio": "video/audio/slide_1.mp3"}, {"num": 2, "title": "Slide 2: The General AI Problem: Why Do LLMs & RAG Still Hallucinate?", "short": "Slide 2", "sub": "The General AI Problem: Why Do LLMs & RAG Still Hallucinate?", "text": "Let's start with the central research question at the top of Slide 2. Today, everyone wants to use Generative AI in high-stakes fields—like healthcare, finance, engineering, and e-Government. To reduce errors, most teams use RAG (Retrieval-Augmented Generation) or Chain-of-Thought prompting. Yet in real-world tasks, LLMs still fail. Look at the four cards in the center—pure Neural AI has four universal failure modes. First, Probabilistic Fluency versus Exact Truth: LLMs predict the next likely word. When data is unclear, they paraphrase or make up rules that sound real. Second, Temporal and Version Drift: Vector search treats 1993 and 2024 as similar tokens, so it mixes old outdated rules with active rules. Third, Math and Omission Blindness: Vector embeddings cannot do exact date math, and they cannot retrieve an entity that is missing from the text. Fourth, Context Bleeding and Sycophancy: On long files over 10,000 tokens, LLMs lose focus—and when a user gives a flawed opinion, the AI often agrees just to be polite. As shown at the bottom, the root cause is simple: in standard RAG and prompting, the neural network still holds unchecked final decision authority. Our goal is to move from soft prompting to hard Neuro-Symbolic control.", "img": "video/images/slide-2.png", "audio": "video/audio/slide_2.mp3"}, {"num": 3, "title": "Slide 3: Proposed Solution: Sentinel's General Neuro-Symbolic AI Paradigm", "short": "Slide 3", "sub": "Proposed Solution: Sentinel's General Neuro-Symbolic AI Paradigm", "text": "Slide 3 shows the core idea of our research. Look at the two-column table at the top. On the left, in Standard Open-Loop RAG, you run vector search, feed text into an unconstrained LLM, and let the neural network guess the rules, the math, and the final verdict. That leads to high hallucination and logic drift. Now look on the right—our Sentinel Neuro-Symbolic paradigm. Here, we separate reading from deciding. Neural System 1, the LLM, acts only as a smart reader: it reads unstructured documents and proposes claims. Symbolic System 2, formal math and logic, acts as a strict judge: it verifies every claim, locks the state if evidence is missing, and produces either a verified output or a fail-safe Hold. Look at the dark banner in the middle—this is our golden design principle: Neural Models Read and Propose; Symbolic Logic Verifies and Decides. As shown in the four cards at the bottom, we wrap the LLM inside four general symbolic guardrails: an FSM State Envelope, Temporal and Grounding filters, Exact Math and Entity Graphs, and Dialectic Debate with Boolean Logic.", "img": "video/images/slide-3.png", "audio": "video/audio/slide_3.mp3"}, {"num": 4, "title": "Slide 4: General Framework: Domain-Agnostic 7-Gate FSM Architecture", "short": "Slide 4", "sub": "General Framework: Domain-Agnostic 7-Gate FSM Architecture", "text": "Slide 4 shows our domain-agnostic Sentinel architecture. Look at the left side of the diagram: whether you plug in Vietnamese Land Law, International Arbitration, or Healthcare Compliance, the Sentinel Core in the center stays completely unchanged. Instead of letting an LLM jump straight from input to answer, our Finite State Machine divides reasoning into 7 locked gates, governed by the three axioms at the bottom. Axiom 1, Atomic Execution: Each gate runs as an isolated step and passes forward only clean JSON or table summaries. That stops context bleeding across long documents. Axiom 2, Dual-Key State Lock: To move past any gate, two keys must turn together: the machine proof passes, and a human expert approves. Whenever confidence drops below the threshold, the gate locks immediately. Axiom 3, Dynamic Rollback: If new evidence arrives mid-stream, the engine automatically rolls back to Gate 1 so old conclusions never pollute the final result.", "img": "video/images/slide-4.png", "audio": "video/audio/slide_4.mp3"}, {"num": 5, "title": "Slide 5: General Symbolic Mechanisms I: Version Gating & Verbatim Proof", "short": "Slide 5", "sub": "General Symbolic Mechanisms I: Version Gating & Verbatim Proof", "text": "How do our symbolic rules block hallucinations inside each gate? Slide 5 highlights our first two mechanisms. First, on the left, is our Temporal and Version Validity Tensor M. In almost every field—medicine, tax, engineering, or law—rules have an active start date and repeal date. Before the LLM even starts reasoning, this binary 0-or-1 tensor filters out every inactive rule. Mixing old and new versions becomes mathematically impossible. Second, on the right, follow the 3-Layer Verbatim Verification Flow. Whenever the LLM cites a rule, it must pass three sequential checks. Layer 1: Does the exact section coordinate exist? Layer 2: Is the quoted text character-for-character identical to the source document? Layer 3: Are the required domain keywords inside that quote? Look at the diamond check and the warning bar at the bottom: if any layer fails, V(P) becomes zero, confidence drops to 0%, and Sentinel triggers an Immediate Hold.", "img": "video/images/slide-5.png", "audio": "video/audio/slide_5.mp3"}, {"num": 6, "title": "Slide 6: General Symbolic Mechanisms II: Math, Omission Graphs & Debate", "short": "Slide 6", "sub": "General Symbolic Mechanisms II: Math, Omission Graphs & Debate", "text": "Slide 6 presents our next three columns for fixing math errors, hidden omissions, and user bias. In Column 1, Interval Calculus X: The neural LLM only extracts the start and end timestamps. Symbolic arithmetic then checks exact deadlines. Any deadline violation sets X equal to 0. In Column 2, Hidden-Node Graph Y: Standard RAG can only read names written on the page. Our system extracts explicit entities, then runs relational graph rules to infer hidden nodes—people or documents that must be present even if the text omits them. If a required node is missing, Y equals 0. In Column 3, Bounded Debate and Boolean Funnel F: A Red Team challenger attacks a Blue Team defender. Because every defense must pass our verbatim filter V(P) equal to 1, the AI cannot agree with a false user premise. Finally, the Boolean funnel F combines X, Y, Z, and Omega: if X equals 0 or Y equals 0, deterministic logic overrides any LLM bias. Now look at the dark bar at the bottom: Does this general Neuro-Symbolic architecture survive a brutal, high-stakes real-world stress test?", "img": "video/images/slide-6.png", "audio": "video/audio/slide_6.mp3"}, {"num": 7, "title": "Slide 7: Empirical Validation: Why Multi-Era Land Law Is the Ultimate Testbed", "short": "Slide 7", "sub": "Empirical Validation: Why Multi-Era Land Law Is the Ultimate Testbed", "text": "To answer that question, we chose one of the toughest real-world benchmarks possible: multi-era administrative land law. Look at the top-left box—why is land law the ultimate stress test for AI? Because a single dispute hits all four AI weaknesses at the same time: 40 years of changing laws across five eras (1987, 1993, 2003, 2013, and 2024); strict statutory deadlines requiring exact day counting; hidden stakeholders, such as an unmentioned spouse, co-heir, or bank; and massive dossiers exceeding 10,000 tokens per case. As shown in the bottom-left box and the evaluation pipeline on the right, we built VLA-Land-500—500 cases totaling 14.2 million tokens: 70% real judicial error cases from the People's Procuracy, plus 30% adversarial temporal-paradox traps. We tested three neural baselines directly against Sentinel.", "img": "video/images/slide-7.png", "audio": "video/audio/slide_7.mp3"}, {"num": 8, "title": "Slide 8: Experimental Proof: Dramatic Accuracy Gain & Hallucination Drop", "short": "Slide 8", "sub": "Experimental Proof: Dramatic Accuracy Gain & Hallucination Drop", "text": "Slide 8 shows the experimental results—and the difference is dramatic. Follow the rows of the comparison table from top to bottom. Pure Neural, Zero-Shot GPT-4-Turbo, achieves only 42.1% accurate grounding, with 31.4% hallucinations. Neural plus Vector, Naive RAG, improves to 61.5%, still with 22.8% hallucinations due to cross-era rule mixing. Neural plus Prompt, Open-Loop CoT-RAG, reaches 74.3%, but still suffers 14.2% hallucinations from multi-step drift. Neuro-Symbolic Sentinel, powered by Gemini 3.1 Pro, reaches 96.8% accurate grounding on resolved verdicts, while cutting hallucinations down to just 1.2%! Now look at the three cards with red downward arrows at the bottom. Ambiguous Guessing on incomplete files dropped from 38.5% to 0.0%. Fake Citations dropped to 0.0%, achieving 96.4% alignment with senior human experts. And User Sycophancy plunged from 43.6% down to 2.1%.", "img": "video/images/slide-8.png", "audio": "video/audio/slide_8.mp3"}, {"num": 9, "title": "Slide 9: Why It Works: Mapping Symbolic Modules to AI Failure Elimination", "short": "Slide 9", "sub": "Why It Works: Mapping Symbolic Modules to AI Failure Elimination", "text": "Slide 9 explains why Sentinel achieved those numbers. Every row maps a general AI weakness directly to the symbolic mechanism that solved it. Version and Era Mixing was solved by Validity Tensor M(i,j), gaining plus 35.3% over Naive RAG. Fabricated Citations were eliminated by the 3-Layer Filter V(P), down to 0.0% fake statutes. Missing-Data Guessing was halted by the Confidence Lock below 0.7, dropping from 38.5% to 0.0%. Date and Omission Errors were caught by Interval Calculus and Hidden-Node Graphs, achieving a 100% defect catch on our benchmark. And User Sycophancy was broken by Minimax Debate and Boolean F, dropping from 43.6% to 2.1%. As summarized at the bottom: every accuracy gain comes from replacing a fragile neural guess with an exact symbolic invariant.", "img": "video/images/slide-9.png", "audio": "video/audio/slide_9.mp3"}, {"num": 10, "title": "Slide 10: Case Verification Trace: Sentinel Catching Multi-Step Traps in Action", "short": "Slide 10", "sub": "Case Verification Trace: Sentinel Catching Multi-Step Traps in Action", "text": "Slide 10 walks through a real trace showing Sentinel catching a multi-step trap in action. Look at the test case at the bottom: farm land was allocated in 1993, a house was built in 2005, and in 2024 the city issued an expropriation order naming only the husband—overlooking that he got married in 2001. Standard RAG read the text and missed the absent wife completely. Now follow Sentinel's trace in the sequence diagram and the 5-step chain below. First, Neural Gate S1 reads the messy files and extracts the timeline. Second, Symbolic Tensor M at Gate S2 binds the 2003 and 2024 Land Laws while blocking outdated 1993 rules. Third, the Hidden-Node Graph at Gate S5B links the 2001 marriage to the 2005 asset, detects the uninvited spouse, sets Y equal to 0, and triggers a State Lock! Fourth, Debate at Gate S6 verifies 2024 compensation Decrees 88 and 71. Finally, Boolean Funnel F at Gate S7 sees Y equal to 0 and deterministically enforces Nullification, confirmed by the human inspector.", "img": "video/images/slide-10.png", "audio": "video/audio/slide_10.mp3"}, {"num": 11, "title": "Slide 11: Deployment, Cross-Domain Generalizability & Conclusion", "short": "Slide 11", "sub": "Deployment, Cross-Domain Generalizability & Conclusion", "text": "Finally, Slide 11 highlights practical deployment and universal impact. First, look at the top block—Efficient, Privacy-Preserving Deployment. We deploy Sentinel via Gemini 3.1 Pro Custom Gem System Instructions with zero external API cost, keeping sensitive government dossiers safely inside the workspace. Atomic state isolation keeps memory at 12,000 to 28,000 tokens per gate—under 3% of the 1-million-token window. Auditing a complex file drops from 4 to 6 hours manually down to 60 to 90 seconds automated, or 3 to 5 minutes with human sign-off. And on 8.6% of files with missing receipts or blurry scans, Sentinel triggers a safe Conservative Hold instead of guessing. Second, look at the middle block—A Universal Blueprint for Reliable AI. Although we validated Sentinel on land law, you only swap the domain rule table to deploy it elsewhere: in Healthcare, Hidden-Node Graphs catch missing allergy or drug-interaction checks; in Finance and Tax Auditing, Tensor M isolates multi-year tax codes and delta-t checks filing deadlines; in Smart Cities, structured JSON verdicts plug directly into Urban Digital Twins. In conclusion: Bounding LLMs inside a Neuro-Symbolic Finite State Machine cuts hallucinations to 1.2% and blind guessing to 0.0%—giving us a practical blueprint for trustworthy AI. Thank you very much for your attention! I look forward to your questions.", "img": "video/images/slide-11.png", "audio": "video/audio/slide_11.mp3"}];
 
 /* ==================== Presentation Practice (TAPX-inspired) ==================== */
+const PRACTICE_V2_TEXTS = ["Good morning, everyone. Thank you for coming today. I am Thanh-Thang Tran from Dong A University, Vietnam. Here is the real question we want to answer: how do we stop AI from guessing when mistakes actually hurt people? Working with the People's Procuracy of Dak Lak Province, we built Sentinel—a framework that pairs AI reading with strict logic rules—and tested it on real Vietnamese land disputes.", "Why do AI models like LLMs still make things up? Because they just predict the next likely word, which favors sounding smooth over being true. Even basic document search, called RAG, cannot fix this. First, AI sounds confident even when it is wrong. Second, it mixes old rules with new rules. Third, it cannot count dates accurately or notice someone missing from a file. Fourth, on very long files it loses focus and often agrees with a user's wrong idea just to be polite. The root problem is simple: the AI still makes the final call.", "Slide 3 shows our core idea. In standard RAG, the AI searches text, guesses the rules, does the math, and picks the answer all by itself. That leads to mistakes. In Sentinel, we split reading from deciding. The AI only acts as a smart reader: it reads messy files and suggests facts. Strict logic acts as the judge: it checks every claim and decides the result. Remember one simple rule: AI reads and proposes; logic checks and decides. We wrap the AI inside four safety guards: locked steps, rule filters, exact math and graphs, and a debate check.", "Our design works in any strict field—law, healthcare, finance, or smart cities. The core stays the same; only the rule table changes. Instead of letting the AI jump straight to an answer, Sentinel guides it through 7 locked gates. Three simple rules keep every gate safe. First, each gate works alone and passes forward only a clean summary table, so long files never confuse the AI. Second, moving to the next gate needs two keys: passing the machine check and human approval. If confidence drops, it stops. Third, if new evidence arrives halfway through, Sentinel goes right back to Gate 1 and checks everything again.", "How do we block wrong rules inside each gate? Slide 5 shows the first two checks. First, before the AI reads anything, a simple 0-or-1 date table removes every old or canceled rule. That way, the AI only sees active rules, so mixing old and new laws becomes impossible. Second, every time the AI quotes a rule, it must pass three quick checks. Does the exact section exist? Does every word match the original text? And are the key words inside that quote? If any check fails, confidence drops to zero and Sentinel pauses right away.", "Next, Slide 6 fixes math mistakes, missing people, and user bias. First, for dates: the AI only pulls out the raw start and end dates, then simple code subtracts them to check legal deadlines. No guessing. Second, for missing people: normal search only sees names printed on the page. Sentinel builds a simple relationship map to spot people who should be there—like a wife or a bank—even if the file forgot them. Third, a Red Team attacks the draft while a Blue Team must defend it using only verified quotes. Finally, simple yes-or-no logic combines all checks and blocks any bad conclusion.", "Does this actually work on messy real-world cases? To test Sentinel, we picked Vietnamese land law because it hits every AI weakness at once. Cases span 40 years across five changing land laws, from 1987 to 2024. They have strict deadlines, missing family members, and huge files over 10,000 tokens. We built a test set of 500 cases—14.2 million tokens in total. Seventy percent are real past error cases from the Procuracy, and thirty percent are trap cases designed to confuse the AI. We then tested three standard AI baselines right against Sentinel.", "Slide 8 shows the results—and the gap is huge. Plain GPT-4-Turbo gets only 42.1% right, making things up 31.4% of the time. Standard RAG reaches 61.5%, still with 22.8% errors from mixing old and new laws. Adding step-by-step prompting reaches 74.3%, with 14.2% errors. Sentinel, running on Gemini 3.1 Pro, reaches 96.8% right on finished cases and cuts made-up answers down to just 1.2%. Look at the bottom cards: blind guessing dropped from 38.5% to 0.0%. Fake legal quotes hit 0.0%, matching senior experts 96.4% of the time. And agreeing with wrong user ideas fell from 43.6% to 2.1%.", "Every big jump here comes from one clear check. Mixing old and new rules was fixed by our active date table, adding 35.3% accuracy over standard RAG. Fake quotes were stopped by our word-for-word check, hitting 0.0%. Blind guessing stopped because of our safety lock below 70%, dropping from 38.5% to 0.0%. Date and missing-person errors were caught by simple math and relationship maps—catching every single one in our test. And user bias was broken by the Red-versus-Blue debate, falling from 43.6% to 2.1%. Simply put: we replaced fragile AI guesses with exact, checkable rules.", "Let's walk through one real case step by step. A man received farm land in 1993, married in 2001, and built a house in 2005. In 2024, the city took the land back, but the notice only named the husband and forgot his wife. Standard RAG read the file and missed the missing wife completely. Here is what Sentinel does. Gate 1 pulls out the timeline. Gate 2 locks in the right laws and blocks old 1993 rules. Gate 5B links the 2001 marriage to the 2005 house, spots the missing wife, and locks the process! Gate 6 checks the 2024 decrees on fair pay. Finally, Gate 7 sees the missing wife and blocks the unfair order, ready for human review.", "Finally, how is Sentinel used in real life? It runs privately inside a custom Gemini workspace with no extra server cost, keeping sensitive files safe. Each step uses only 12,000 to 28,000 tokens—under 3% of the memory window. Checking a hard file drops from 4 to 6 hours by hand down to about a minute automatically, or a few minutes with a human check. On 8.6% of blurry or incomplete files, Sentinel safely pauses instead of guessing. Beyond law, just swap the rule table to audit medical prescriptions, tax codes, or smart-city dashboards. In short: let AI read and propose, and let strict logic verify and decide. Thank you for listening! I am happy to take your questions."];
+const PR_STORAGE_VER = "sentinel_practice_ver_v1";
+let prVersion = localStorage.getItem(PR_STORAGE_VER) === "v2" ? "v2" : "v1";
 const PR_STORAGE_SCORES = "sentinel_practice_scores_v1";
+const PR_STORAGE_SCORES_V2 = "sentinel_practice_scores_v2";
+function prGetScoreKey() { return prVersion === "v2" ? PR_STORAGE_SCORES_V2 : PR_STORAGE_SCORES; }
+function prLoadScores() { return JSON.parse(localStorage.getItem(prGetScoreKey()) || "{}"); }
+function prGetSlideText(s) { return prVersion === "v2" ? PRACTICE_V2_TEXTS[s.num - 1] : s.text; }
 let prIdx = 0;
 let prMode = "read"; // "read" | "hint" | "hidden"
 let prRate = 0.88;
-let prScores = JSON.parse(localStorage.getItem(PR_STORAGE_SCORES) || "{}");
+let prScores = prLoadScores();
 let prTokens = [];
 let prRecognition = null;
 let prRecording = false;
@@ -2245,16 +2268,21 @@ function prLoadSlide(index) {
   prEl.img.src = s.img;
   prEl.img.alt = s.title;
   prEl.sampleAudio.pause();
-  prEl.sampleAudio.src = s.audio;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  const playBtn = document.getElementById("pr-play-sample");
+  if (playBtn) playBtn.textContent = prVersion === "v2" ? "🔊 Nghe mẫu (V2)" : "🔊 Nghe mẫu";
+  const vSel = document.getElementById("pr-voice-sel");
+  if (vSel) vSel.style.display = (prVersion === "v2" && "speechSynthesis" in window) ? "inline-block" : "none";
+  prEl.sampleAudio.src = prVersion === "v2" ? "" : s.audio;
   prEl.sampleAudio.playbackRate = prRate;
   prEl.sampleAudio.style.display = "none";
 
   // Split on whitespace, em-dash, en-dash, and hyphens so compounds like "center—pure" or "real-world" match cleanly
-  const words = s.text.replace(/[—–]+/g, " ").split(/[\s-]+/).filter(Boolean);
+  const words = prGetSlideText(s).replace(/[—–]+/g, " ").split(/[\s-]+/).filter(Boolean);
   prRenderScript(words);
   prRenderDots();
   prEl.status.textContent = prRecognition
-    ? `Sẵn sàng luyện Slide ${s.num}/11 (${words.length} từ). Nhấn "Bắt đầu nói".`
+    ? `Sẵn sàng luyện Slide ${s.num}/11 · ${prVersion.toUpperCase()} (${words.length} từ). Nhấn "Bắt đầu nói".`
     : "Trình duyệt chưa hỗ trợ Micro Web Speech (hãy dùng Chrome/Edge hoặc dán văn bản vào ô bên dưới).";
 }
 
@@ -2350,7 +2378,7 @@ function prShowScore(stats) {
   const prevBest = prScores[s.num] || 0;
   if (accPct > prevBest) {
     prScores[s.num] = accPct;
-    localStorage.setItem(PR_STORAGE_SCORES, JSON.stringify(prScores));
+    localStorage.setItem(prGetScoreKey(), JSON.stringify(prScores));
     prRenderDots();
   }
 
@@ -2516,6 +2544,7 @@ prEl.micBtn.addEventListener("click", () => {
   } else {
     prUserStopped = false;
     prEl.sampleAudio.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     prEl.scoreCard.classList.remove("open");
     try { prRecognition.start(); } catch (e) {}
     prStartMediaRec();
@@ -2558,8 +2587,99 @@ document.querySelectorAll("[data-prate]").forEach(btn => {
   });
 });
 
+const PR_STORAGE_VOICE = "sentinel_practice_voice_v2";
+let prSelectedVoiceURI = localStorage.getItem(PR_STORAGE_VOICE) || "";
+
+function prScoreVoice(v) {
+  const n = (v.name || "").toLowerCase();
+  const l = (v.lang || "").toLowerCase();
+  let sc = 0;
+  if (l === "en-us") sc += 40;
+  else if (l.startsWith("en")) sc += 20;
+  if (n.includes("natural") || n.includes("neural") || n.includes("online")) sc += 100;
+  if (n.includes("google us english")) sc += 80;
+  if (n.includes("andrew") || n.includes("brian") || n.includes("guy") || n.includes("christopher") || n.includes("aria") || n.includes("ava") || n.includes("jenny")) sc += 15;
+  if (n.includes("david") || n.includes("zira") || n.includes("mark")) sc -= 30;
+  return sc;
+}
+
+function prGetSortedVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  return window.speechSynthesis.getVoices()
+    .filter(v => (v.lang || "").toLowerCase().startsWith("en"))
+    .sort((a, b) => prScoreVoice(b) - prScoreVoice(a));
+}
+
+function prPopulateVoices() {
+  const vSel = document.getElementById("pr-voice-sel");
+  if (!vSel || !("speechSynthesis" in window)) return;
+  const list = prGetSortedVoices();
+  if (!list.length) return;
+  if (!prSelectedVoiceURI || !list.some(v => v.voiceURI === prSelectedVoiceURI)) {
+    prSelectedVoiceURI = list[0].voiceURI;
+  }
+  vSel.innerHTML = list.map(v => {
+    const shortName = v.name
+      .replace(/^Microsoft\s+/i, "")
+      .replace(/\s*-\s*English.*$/i, "")
+      .trim();
+    return `<option value="${escHtml(v.voiceURI)}" ${v.voiceURI === prSelectedVoiceURI ? "selected" : ""}>${escHtml(shortName)}</option>`;
+  }).join("");
+}
+
+if ("speechSynthesis" in window) {
+  prPopulateVoices();
+  if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+    window.speechSynthesis.addEventListener("voiceschanged", prPopulateVoices);
+  }
+}
+
+const prVoiceSelEl = document.getElementById("pr-voice-sel");
+if (prVoiceSelEl) {
+  prVoiceSelEl.addEventListener("change", () => {
+    prSelectedVoiceURI = prVoiceSelEl.value;
+    localStorage.setItem(PR_STORAGE_VOICE, prSelectedVoiceURI);
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      document.getElementById("pr-play-sample").click();
+    }
+  });
+}
+
 document.getElementById("pr-play-sample").addEventListener("click", () => {
   prStopRecording();
+  const playBtn = document.getElementById("pr-play-sample");
+  if (prVersion === "v2") {
+    prEl.sampleAudio.pause();
+    prEl.sampleAudio.style.display = "none";
+    if (!("speechSynthesis" in window)) {
+      prEl.status.textContent = "Trình duyệt chưa hỗ trợ đọc giọng nói (TTS) cho V2.";
+      return;
+    }
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      playBtn.textContent = "🔊 Nghe mẫu (V2)";
+      return;
+    }
+    const text = prGetSlideText(PRACTICE_SLIDES[prIdx]);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = prRate;
+    const voices = prGetSortedVoices();
+    const preferred = voices.find(v => v.voiceURI === prSelectedVoiceURI) || voices[0];
+    if (preferred) {
+      u.voice = preferred;
+      u.lang = preferred.lang;
+    }
+    u.onend = () => { playBtn.textContent = "🔊 Nghe mẫu (V2)"; };
+    u.onerror = () => { playBtn.textContent = "🔊 Nghe mẫu (V2)"; };
+    playBtn.textContent = "⏹️ Dừng đọc";
+    window.speechSynthesis.speak(u);
+    const vLabel = preferred ? preferred.name.replace(/^Microsoft\s+/i, "").replace(/\s*-\s*English.*$/i, "") : "en-US";
+    prEl.status.textContent = `🔊 Đang đọc mẫu V2 (${vLabel} · ${prRate}x)...`;
+    return;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   prEl.sampleAudio.style.display = "block";
   prEl.sampleAudio.playbackRate = prRate;
   if (prEl.sampleAudio.paused) prEl.sampleAudio.play().catch(() => {});
@@ -2610,6 +2730,16 @@ prEl.fixWrap.addEventListener("click", (e) => {
   if (fc) speakWord(fc.dataset.pfix);
 });
 
+const prVerSel = document.getElementById("pr-version-sel");
+if (prVerSel) {
+  prVerSel.value = prVersion;
+  prVerSel.addEventListener("change", () => {
+    prVersion = prVerSel.value === "v2" ? "v2" : "v1";
+    localStorage.setItem(PR_STORAGE_VER, prVersion);
+    prScores = prLoadScores();
+    prLoadSlide(prIdx);
+  });
+}
 window._prReady = true;
 prInitSpeech();
 prLoadSlide(0);
