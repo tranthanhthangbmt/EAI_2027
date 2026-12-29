@@ -972,15 +972,18 @@
     border: none;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #fff;
-    border-radius: 999px;
-    padding: 11px 18px;
-    font-size: 14.5px;
-    font-weight: 700;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 17px;
+    line-height: 1;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
     transition: transform 0.12s ease, background 0.15s ease;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1555,10 +1558,15 @@
     <!-- Practice Controls & Live Color-Coded Script -->
     <div class="pr-card">
       <div class="pr-toolbar">
-        <div class="pr-modes" role="tablist" aria-label="Chế độ luyện tập">
-          <button type="button" class="pr-mode-btn active" data-pmode="read">👁️ Đọc theo</button>
-          <button type="button" class="pr-mode-btn" data-pmode="hint">🧠 Gợi ý</button>
-          <button type="button" class="pr-mode-btn" data-pmode="hidden">🎭 Tự nhớ</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="pr-modes" role="tablist" aria-label="Chế độ luyện tập">
+            <button type="button" class="pr-mode-btn active" data-pmode="read">👁️ Đọc theo</button>
+            <button type="button" class="pr-mode-btn" data-pmode="hint">🧠 Gợi ý</button>
+            <button type="button" class="pr-mode-btn" data-pmode="hidden">🎭 Tự nhớ</button>
+          </div>
+          <button type="button" class="pr-mic-btn" id="pr-mic-btn" title="Bắt đầu nói" aria-label="Bắt đầu nói">
+            <span id="pr-mic-icon">🎙️</span><span id="pr-mic-lbl" style="display:none">Bắt đầu nói</span>
+          </button>
         </div>
         <div class="pr-audio-row">
           <button type="button" class="link-btn" id="pr-play-sample">🔊 Nghe mẫu</button>
@@ -1582,9 +1590,6 @@
       <div class="pr-script-box" id="pr-script-box"></div>
 
       <div class="pr-controls">
-        <button type="button" class="pr-mic-btn" id="pr-mic-btn">
-          <span>🎙️</span><span id="pr-mic-lbl">Bắt đầu nói</span>
-        </button>
         <button type="button" class="btn-sm" id="pr-lifeline-btn">💡 Phao cứu sinh</button>
         <button type="button" class="btn-sm" id="pr-reset-btn">↻ Xóa đánh dấu</button>
         <button type="button" class="btn-sm" id="pr-playback-btn" style="display:none">🎧 Nghe lại giọng tôi</button>
@@ -2585,6 +2590,9 @@ function prInitSpeech() {
       prStartTime = Date.now();
     }
     prEl.micBtn.classList.add("recording");
+    prEl.micBtn.title = "Dừng & Chấm điểm";
+    prEl.micBtn.setAttribute("aria-label", "Dừng & Chấm điểm");
+    const _mi1 = document.getElementById("pr-mic-icon"); if (_mi1) _mi1.textContent = "⏹";
     prEl.micLbl.textContent = "Dừng & Chấm điểm";
     prEl.status.textContent = "🔴 Đang nghe tiếng Anh... (ngắt nghỉ ngắn vẫn tự tiếp tục)";
     clearInterval(prTimerHandle);
@@ -2654,6 +2662,9 @@ function prFinishRecording() {
   prRecording = false;
   clearInterval(prTimerHandle);
   prEl.micBtn.classList.remove("recording");
+  prEl.micBtn.title = "Bắt đầu nói";
+  prEl.micBtn.setAttribute("aria-label", "Bắt đầu nói");
+  const _mi2 = document.getElementById("pr-mic-icon"); if (_mi2) _mi2.textContent = "🎙️";
   prEl.micLbl.textContent = "Bắt đầu nói";
   try { if (prMediaRec && prMediaRec.state !== "inactive") prMediaRec.stop(); } catch (e) {}
 
@@ -2677,6 +2688,9 @@ function prStopRecording() {
   try { if (prRecognition) prRecognition.stop(); } catch (e) {}
   try { if (prMediaRec && prMediaRec.state !== "inactive") prMediaRec.stop(); } catch (e) {}
   prEl.micBtn.classList.remove("recording");
+  prEl.micBtn.title = "Bắt đầu nói";
+  prEl.micBtn.setAttribute("aria-label", "Bắt đầu nói");
+  const _mi2 = document.getElementById("pr-mic-icon"); if (_mi2) _mi2.textContent = "🎙️";
   prEl.micLbl.textContent = "Bắt đầu nói";
 }
 
