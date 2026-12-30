@@ -1570,6 +1570,7 @@
         </div>
         <div class="pr-audio-row">
           <button type="button" class="link-btn" id="pr-play-sample">🔊 Nghe mẫu</button>
+          <button type="button" class="pr-speed-btn" id="pr-auto-next-btn" title="Tự động chuyển sang slide tiếp theo & lặp lại từ Slide 1">🔁 Auto Next</button>
           <select id="pr-voice-sel" class="pr-ver-sel" style="display:none;max-width:190px;font-size:11.5px;padding:4px 6px" aria-label="Chọn giọng đọc V2"></select>
           <button type="button" class="pr-speed-btn" data-prate="0.75">0.75x</button>
           <button type="button" class="pr-speed-btn active" data-prate="0.88">0.85x</button>
@@ -2289,6 +2290,9 @@ let prFinalText = "";
 let prStartTime = 0;
 let prTimerHandle = null;
 let prEvaluated = false;
+let prSamplePlaying = false;
+let prAutoNext = localStorage.getItem("sentinel_practice_autonext_v1") === "1";
+let prAutoNextTimer = null;
 let prMediaRec = null;
 let prAudioChunks = [];
 let prMyAudioUrl = "";
@@ -2399,7 +2403,9 @@ function prApplyModeClass() {
   });
 }
 
-function prLoadSlide(index) {
+function prLoadSlide(index, autoPlaySample = false) {
+  clearTimeout(prAutoNextTimer);
+  prSamplePlaying = false;
   prStopRecording();
   prIdx = (index + PRACTICE_SLIDES.length) % PRACTICE_SLIDES.length;
   const s = PRACTICE_SLIDES[prIdx];
@@ -2430,6 +2436,9 @@ function prLoadSlide(index) {
   prEl.status.textContent = prRecognition
     ? `Sẵn sàng luyện Slide ${s.num}/11 · ${prVersion.toUpperCase()} (${words.length} từ). Nhấn "Bắt đầu nói".`
     : "Trình duyệt chưa hỗ trợ Micro Web Speech (hãy dùng Chrome/Edge hoặc dán văn bản vào ô bên dưới).";
+  if (autoPlaySample) {
+    prStartSamplePlayback();
+  }
 }
 
 function prAlignAndColor(spokenRaw, isFinalPass) {
@@ -2810,8 +2819,22 @@ if (prVoiceSelEl) {
   });
 }
 
-document.getElementById("pr-play-sample").addEventListener("click", () => {
+const prAutoNextBtn = document.getElementById("pr-auto-next-btn");
+if (prAutoNextBtn) {
+  prAutoNextBtn.classList.toggle("active", prAutoNext);
+  prAutoNextBtn.addEventListener("click", () => {
+    prAutoNext = !prAutoNext;
+    localStorage.setItem("sentinel_practice_autonext_v1", prAutoNext ? "1" : "0");
+    prAutoNextBtn.classList.toggle("active", prAutoNext);
+    prEl.status.textContent = prAutoNext
+      ? "🔁 Đã bật Auto Next: tự động nghe tiếp sang slide sau & lặp lại từ Slide 1."
+      : "Đã tắt Auto Next.";
+  });
+}
+
+function prStartSamplePlayback() {
   prStopRecording();
+  clearTimeout(prAutoNextTimer);
   const playBtn = document.getElementById("pr-play-sample");
   if (prIsTTS()) {
     prEl.sampleAudio.pause();
@@ -2820,11 +2843,8 @@ document.getElementById("pr-play-sample").addEventListener("click", () => {
       prEl.status.textContent = "Trình duyệt chưa hỗ trợ đọc giọng nói (TTS) cho V2.";
       return;
     }
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`;
-      return;
-    }
+    window.speechSynthesis.cancel();
+    prSamplePlaying = true;
     const text = prStartIdx > 0
       ? prTokens.slice(prStartIdx).map(t => t.raw).join(" ")
       : prGetSlideText(PRACTICE_SLIDES[prIdx]);
@@ -2837,8 +2857,22 @@ document.getElementById("pr-play-sample").addEventListener("click", () => {
       u.voice = preferred;
       u.lang = preferred.lang;
     }
-    u.onend = () => { playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`; };
-    u.onerror = () => { playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`; };
+    u.onend = () => {
+      if (!prSamplePlaying) return;
+      if (prAutoNext) {
+        const nextIdx = (prIdx + 1) % PRACTICE_SLIDES.length;
+        prAutoNextTimer = setTimeout(() => {
+          if (prSamplePlaying && prAutoNext) prLoadSlide(nextIdx, true);
+        }, 350);
+      } else {
+        prSamplePlaying = false;
+        playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`;
+      }
+    };
+    u.onerror = () => {
+      prSamplePlaying = false;
+      playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`;
+    };
     playBtn.textContent = "⏹️ Dừng đọc";
     window.speechSynthesis.speak(u);
     const vLabel = preferred ? preferred.name.replace(/^Microsoft\s+/i, "").replace(/\s*-\s*English.*$/i, "") : "en-US";
@@ -2846,10 +2880,43 @@ document.getElementById("pr-play-sample").addEventListener("click", () => {
     return;
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  prSamplePlaying = true;
   prEl.sampleAudio.style.display = "block";
   prEl.sampleAudio.playbackRate = prRate;
-  if (prEl.sampleAudio.paused) prEl.sampleAudio.play().catch(() => {});
-  else prEl.sampleAudio.pause();
+  prEl.sampleAudio.play().catch(() => {});
+}
+
+prEl.sampleAudio.addEventListener("ended", () => {
+  if (!prIsTTS() && prAutoNext) {
+    const nextIdx = (prIdx + 1) % PRACTICE_SLIDES.length;
+    prAutoNextTimer = setTimeout(() => {
+      if (prAutoNext) prLoadSlide(nextIdx, true);
+    }, 350);
+  } else {
+    prSamplePlaying = false;
+  }
+});
+
+document.getElementById("pr-play-sample").addEventListener("click", () => {
+  const playBtn = document.getElementById("pr-play-sample");
+  if (prIsTTS()) {
+    if (prSamplePlaying || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+      clearTimeout(prAutoNextTimer);
+      prSamplePlaying = false;
+      window.speechSynthesis.cancel();
+      playBtn.textContent = `🔊 Nghe mẫu (${prVersion.toUpperCase()})`;
+      return;
+    }
+    prStartSamplePlayback();
+    return;
+  }
+  if (!prEl.sampleAudio.paused) {
+    clearTimeout(prAutoNextTimer);
+    prSamplePlaying = false;
+    prEl.sampleAudio.pause();
+  } else {
+    prStartSamplePlayback();
+  }
 });
 
 document.getElementById("pr-lifeline-btn").addEventListener("click", () => {
