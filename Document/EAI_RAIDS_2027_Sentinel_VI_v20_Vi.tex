@@ -1,0 +1,575 @@
+% Bài báo được định dạng theo mẫu Springer LNICST (Bản dịch tiếng Việt từ v18A - Phiên bản V20_Vi)
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{verbatim} %comments
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,parsep=0pt,topsep=2pt}
+\usepackage{hyperref}
+\graphicspath{{figures/}}
+
+\setlength{\textfloatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{-2pt}
+
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.95}
+\linespread{0.85}
+\AtBeginDocument{
+  \renewcommand{\lastandname}{ và }
+  \renewcommand{\abstractname}{Tóm tắt}
+  \renewcommand{\keywordname}{\textbf{Từ khóa:}}
+  \renewcommand{\refname}{Tài liệu tham khảo}
+}
+\begin{document}
+
+\title{Vượt qua truy xuất: Khung Máy trạng thái hữu hạn hướng tới AI Pháp lý không ảo giác trong hệ thống Chính phủ điện tử Thành phố thông minh}
+
+\author{Trần Thành Thắng\inst{1} \and
+Hà Thị Như Hằng\inst{2} \and
+Lê Đức Thọ\inst{3} \and
+Nguyễn Thị Hải Anh\inst{4} \and
+Nguyễn Trường Lưu\inst{4}}
+
+\authorrunning{T.-T. Tran và cs.}
+\titlerunning{Khung Máy trạng thái hữu hạn cho AI Pháp lý}
+
+\institute{Khoa Công nghệ Thông tin, Trường Đại học Đông Á, Đà Nẵng, Việt Nam \\
+\email{thangtt@donga.edu.vn} \and
+Trường Đại học Đông Á, Đà Nẵng, Việt Nam \\
+\email{hanghtn@donga.edu.vn} \and
+Khoa Quản trị Kinh doanh, Trường Đại học Đông Á, Đà Nẵng, Việt Nam \\
+\email{thold@donga.edu.vn} \and
+Viện Kiểm sát nhân dân tỉnh Đắk Lắk, 01 Văn Tiến Dũng, phường Tân An, tỉnh Đắk Lắk, Việt Nam \\
+\email{haianh210683@gmail.com, nguyentruongluu89@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Việc ứng dụng các Mô hình Ngôn ngữ Lớn (LLM) vào các lĩnh vực pháp lý có mức độ rủi ro cao vẫn gặp nhiều rào cản do hiện tượng ảo giác ngẫu nhiên và sự trôi lệch logic, khi các LLM truyền thống gặp khó khăn trong suy luận pháp lý đa bước và làm suy giảm tính đúng đắn của quy trình tố tụng. Trong bài báo này, chúng tôi đề xuất \textit{Sentinel} --- một khung kiến trúc lõi thông minh dành cho Chính phủ điện tử Thành phố thông minh. Phương pháp này ràng buộc các mô hình sinh trong một Máy trạng thái hữu hạn (FSM) tất định thông qua ``Giao thức 7 Cổng sắt'' mở rộng, áp đặt các hàng rào nhận thức nghiêm ngặt nhờ cơ chế Khóa trạng thái cứng (Hard State Locking), Trích dẫn phổ quát 3 lớp (Universal 3-Layer Citation) và mô phỏng đối kháng đa tác tử. Bên cạnh đó, hệ thống đảm bảo tính chặt chẽ toán học bằng Phép tính chênh lệch dòng thời gian (Timeline Delta Calculus), Phát hiện nút ẩn dựa trên đồ thị (Graph-Based Hidden Node Detection) và Ma trận quyết định Boolean cho phán quyết cuối cùng. Trong các thực nghiệm trên kho dữ liệu VLA-Land-500 gồm các vụ án tranh chấp hành chính đất đai đô thị phức tạp, Sentinel đã loại bỏ hoàn toàn các lỗi suy luận liên thời kỳ nghiêm trọng --- giảm tỷ lệ lỗi từ 38,5\% (RAG tiêu chuẩn) xuống 0,0\% --- và đạt tỷ lệ ảo giác tổng thể chỉ 1,2\%. Bằng cách giới hạn tính linh hoạt của mô hình sinh trong khuôn khổ logic tất định, Sentinel cung cấp một bản thiết kế có thể chuyển giao cho quản trị AI có trách nhiệm trong trọng tài quốc tế, y tế và tuân thủ quy định toàn cầu.
+
+\keywords{Mô hình Ngôn ngữ Lớn (LLMs) \and Máy trạng thái hữu hạn (FSM) \and Chính phủ điện tử \and Hệ thống công thông minh \and Phân tích Thành phố thông minh \and Giảm thiểu ảo giác.}
+\end{abstract}
+
+\section{Giới thiệu}
+\label{sec:intro}
+
+Việc tích hợp các Mô hình Ngôn ngữ Lớn (LLM) vào các lĩnh vực nhận thức chuyên sâu đã làm thay đổi căn bản các hệ thống hỗ trợ ra quyết định tự động, khi các mô hình hiện nay đã vượt qua được những kỳ thi chuyên môn khắt khe như kỳ thi Luật sư (Bar Exam) \cite{katz2024gpt4}. Tuy nhiên, trong lĩnh vực pháp lý --- đặc biệt là trong các quy trình Chính phủ điện tử (e-Government) và dịch vụ công thông minh --- việc triển khai các LLM đa dụng vẫn bị hạn chế nghiêm trọng bởi hai điểm yếu nền tảng. Thứ nhất là ảo giác ngẫu nhiên (stochastic hallucination), khi mô hình tạo ra những diễn giải quy phạm pháp luật bịa đặt; thứ hai là bản chất ``hộp đen'' thiếu minh bạch của mạng nơ-ron sâu, vốn cản trở khả năng kiểm toán từng bước mà quy trình tố tụng chuẩn mực đòi hỏi \cite{oecd2024governing,janssen2020data}. Suy luận pháp lý đòi hỏi logic hình thức, sự chính xác về ngữ nghĩa và căn cứ nhận thức rõ ràng, trong khi các kiến trúc tự hồi quy (autoregressive) lại vận hành dựa trên việc dự đoán xác suất từ tiếp theo (next-token prediction) và thiếu cơ chế nội tại để đảm bảo tính nhất quán về sự kiện hay cấu trúc \cite{white2023prompt,yao2022react}.
+
+Trong quá trình phát triển Thành phố thông minh (Smart City) và Chính phủ điện tử, mức độ phức tạp về cấu trúc của các khung pháp lý liên thời kỳ và Dữ liệu lớn (Big Data) càng làm trầm trọng thêm những hạn chế này. Quản lý đất đai đô thị đóng vai trò là lớp dữ liệu nền tảng cho \textit{Bản sao số đô thị} (Urban Digital Twins -- UDTs) \cite{batty2018digital}. Do các quy trình Chính phủ điện tử quản lý những hạ tầng ảo này thường trải dài qua các dòng thời gian dữ liệu lớn kéo dài nhiều thập kỷ, các chuyên gia pháp lý phải tổng hợp nhiều hệ thống quy phạm chồng chéo thay đổi theo thời gian, và ngày càng phụ thuộc vào các Mô hình Ngôn ngữ--Thị giác (VLM) để xử lý tài liệu hành chính giàu văn bản \cite{liao2025doclayllm} cùng các bản đồ địa chính lịch sử. Chẳng hạn, hãy xét một vụ tranh chấp hành chính về thu hồi đất: bảng điều khiển thành phố thông minh có thể phải đánh giá việc giao đất theo khung pháp lý lịch sử năm 1993, xem xét các vi phạm xây dựng tiếp theo theo khung năm 2003, và tính toán chính sách bồi thường cuối cùng theo luật mới ban hành năm 2024. Trong bối cảnh đó, một ảo giác của AI không chỉ đơn thuần là một lỗi văn bản --- nó trực tiếp làm sai lệch tính toàn vẹn cấu trúc của cơ sở dữ liệu pháp lý và không gian của Thành phố thông minh.
+
+Các khung Tạo sinh tăng cường truy xuất (RAG) thông thường khắc phục giới hạn tri thức bằng cách truy xuất các đoạn văn bản dựa trên độ tương đồng ngữ nghĩa (ví dụ: Độ tương đồng Cosine). Tuy nhiên, các đánh giá cơ sở của chúng tôi cho thấy các quy trình RAG tiêu chuẩn gặp khó khăn nghiêm trọng trong suy luận tư pháp liên thời kỳ. Vì các công cụ tìm kiếm vector ánh xạ văn bản vào không gian nhúng dày đặc (dense embedding spaces), các mốc thời gian (như ``1993'' so với ``2024'') bị xem như những token gần nhau về mặt ngữ nghĩa thay vì các ranh giới thời gian nghiêm ngặt. Hệ quả là bộ truy xuất thường trộn lẫn các thời kỳ pháp lý và không mô hình hóa được các điều khoản chuyển tiếp (như quy định hồi tố), dẫn đến sai lầm suy luận khi một chế tài cũ hết hiệu lực lại được áp dụng cho một hành vi vi phạm hiện đại chỉ vì độ tương đồng cosine cao.
+
+Trong các thực nghiệm chuẩn đối sánh của chúng tôi, một khung RAG cơ sở đã tối ưu hóa vẫn cho tỷ lệ lỗi 11,4\% khi truy xuất quy phạm đơn thời kỳ, tỷ lệ thất bại nghiêm trọng 38,5\% trên các hồ sơ phức tạp của VLA-Land-500, và 53,8\% trên các hồ sơ đối kháng đa thời kỳ. Tỷ lệ sai sót cao này tạo ra rủi ro pháp lý nghiêm trọng, khiến các tác tử hội thoại đa dụng không phù hợp cho các nhà quản lý thành phố thông minh và giới chuyên môn pháp lý.
+
+Để lấp đầy khoảng trống này, chúng tôi giới thiệu \textit{Sentinel}, một khung nơ-ron--ký hiệu (neuro-symbolic) ràng buộc quá trình sinh phi tất định của LLM bên trong một kiến trúc Máy trạng thái hữu hạn (FSM) chặt chẽ. Cụ thể, Sentinel thực thi một quy trình đa giai đoạn tất định được điều phối bởi ``Giao thức 7 Cổng sắt'' (7 Iron Gates Protocol) nhằm ngăn chặn các đầu ra sinh tự do không được kiểm soát. Kiến trúc hệ thống dựa trên ba tiên đề vận hành bất biến:
+
+\begin{enumerate}
+    \item \textbf{Thực thi nguyên tử (Atomic execution):} Quá trình phân tích pháp lý phức tạp được rời rạc hóa thành các tác vụ con độc lập, tự chủ, đảm bảo xử lý ràng buộc tuyến tính và ngăn chặn hiện tượng loãng sự chú ý trên ngữ cảnh dài.
+    \item \textbf{Khóa trạng thái và Hiệu chỉnh độ tin cậy động:} Hệ thống tuyệt đối tạm dừng chuyển tiếp giữa các cổng logic cho đến khi nhận được thẻ xác minh tường minh (ví dụ: sự phê duyệt có con người tham gia). Đồng thời, một Chỉ số độ tin cậy nội tại ($\mathcal{C}_m$) liên tục định lượng mức độ chắc chắn của chứng cứ và dừng thực thi nếu phát sinh điểm mờ cấu trúc.
+    \item \textbf{Tiêm dữ liệu liên tục (Continuous Data Injection):} Bất cứ khi nào có chứng cứ tài liệu mới được đưa vào giữa quy trình, FSM sẽ kích hoạt quét đệ quy và tự động tính toán lại các nút logic trước đó nhằm tránh bỏ sót hoặc trôi lệch ngữ cảnh.
+\end{enumerate}
+
+Để chống lại thiên kiến xác nhận (confirmation bias) và duy trì tính liên tục trong xét xử, Sentinel tích hợp thêm hai mô-đun nhận thức. Thứ nhất, Mô phỏng đối kháng đa tác tử (Multi-Agent Adversarial Simulation) dàn dựng một phiên phản biện biện chứng, trong đó tác tử ``Đội Đỏ'' (Red Team) chất vấn lập luận pháp lý đề xuất như luật sư đối lập còn tác tử ``Đội Xanh'' (Blue Team) bảo vệ lập luận bằng các căn cứ thực tế đã xác minh. Thứ hai, mô-đun Quét án lệ dựa trên Suy luận theo trường hợp (CBR Precedent Scanning) đối chiếu logic suy diễn với thực tiễn xét xử lịch sử. Cuối cùng, giao thức Trích dẫn phổ quát 3 lớp (Universal 3-Layer Citation) gắn kết mọi luận điểm với tọa độ quy phạm chính xác, định cấu trúc đầu ra cuối cùng qua Giao thức xuất bản hồ sơ chuyên sâu (Deep Dossier Publication Protocol).
+
+Chúng tôi đã đánh giá Sentinel trên kho dữ liệu được tuyển chọn gồm 500 hồ sơ vụ án tranh chấp hành chính đất đai từ kho lưu trữ của Viện Kiểm sát. Kết quả cho thấy sự cải thiện vượt trội so với các mô hình cơ sở hiện có, giảm tỷ lệ ảo giác sự kiện và pháp lý xuống còn 1,2\%, đồng thời đạt mức tương đồng cấu trúc 96,4\% so với sự đồng thuận của các kiểm sát viên cao cấp. Nhìn chung, kiến trúc của chúng tôi mang lại một bản thiết kế có tính khái quát cao và được giới hạn chặt chẽ bằng toán học nhằm triển khai các tác tử AI đáng tin cậy trong các lĩnh vực dân sự có quy định nghiêm ngặt, Chính phủ điện tử và Thành phố thông minh.
+
+\section{Các nghiên cứu liên quan}
+\label{sec:related_work}
+
+\subsection{Các kỹ thuật giảm thiểu ảo giác trong Mô hình Ngôn ngữ Lớn}
+Xu hướng tạo ra các đầu ra nghe có vẻ hợp lý nhưng sai lệch về mặt sự thật của các Mô hình Ngôn ngữ Lớn (LLM) --- được gọi là ảo giác ngẫu nhiên --- vẫn là nút thắt lớn nhất khi triển khai trong các lĩnh vực rủi ro cao \cite{white2023prompt}. Hiện tượng này bắt nguồn từ mô hình dự đoán token tiếp theo, vốn ưu tiên sự trôi chảy ngữ nghĩa hơn là căn cứ tri thức luận \cite{wolfram2023chatgpt}. Như Prince \cite{prince2024understanding} đã hình thức hóa, các kiến trúc tự hồi quy sâu thiếu biểu diễn nội tại về chân lý khách quan và do đó dễ bị lỗi dây chuyền trong suy luận đa bước.
+
+Để khắc phục những hạn chế này, các nhà nghiên cứu đã phát triển nhiều khung gợi nhắc (prompt) có cấu trúc. \textit{Chuỗi tư duy (Chain-of-Thought -- CoT)} khơi gợi các bước ký hiệu trung gian trước khi đưa ra đáp án cuối cùng \cite{wei2022chain}, trong khi \textit{Cây tư duy (Tree of Thoughts -- ToT)} khám phá nhiều nhánh suy luận có chủ đích \cite{yao2024tree}. Tương tự, \textit{Chuỗi tư duy dạng bảng (Tabular CoT -- TCoT)} áp đặt các so sánh dạng bảng có cấu trúc \cite{jin2023tabcot}, và \textit{Khung xương tư duy (Skeleton-of-Thought -- SoT)} tạo dàn ý tổng thể trước khi mở rộng các phần song song \cite{ning2024sot}.
+
+Mặc dù các mẫu kỹ thuật này cải thiện hiệu năng trên các bài toán chuẩn, chúng vẫn chưa đủ cho lĩnh vực pháp lý và hành chính vì vẫn vận hành ngầm trong một ngữ cảnh xác suất không bị ràng buộc và thiếu \textit{ranh giới vận hành tất định}. Một LLM có thể tạo ra một bảng ``Tabular CoT'' trình bày rất đẹp để so sánh hai đạo luật nhưng lại bị trôi lệch ngữ nghĩa ở một nút trung gian, lan truyền lỗi mà không có giao thức khôi phục toán học. Do các đầu ra AI mang giọng văn chuẩn mực làm giảm nỗ lực kiểm chứng phản biện của người dùng \cite{sarkar2025impact}, các kết luận pháp lý sai lầm rất dễ được chấp nhận dưới một văn phong hành chính trau chuốt.
+
+\subsection{AI và Bản sao số đô thị trong quản trị Thành phố thông minh}
+Các hệ thống thuật toán trong quản trị công đã chuyển dịch từ phân loại tự động sang công cụ hỗ trợ ra quyết định tương tác dạng tạo sinh \cite{oecd2024governing}, phục vụ việc phân tích quy định dữ liệu lớn và dịch vụ công dân tại các Thành phố thông minh. Tuy nhiên, việc triển khai các tác tử tạo sinh tự chủ trong luật công tiềm ẩn nhiều rủi ro kỹ thuật--xã hội nghiêm trọng.
+
+Một mối quan ngại hàng đầu là \textit{AI đáng tin cậy (Trustworthy AI)}: Janssen và cs. \cite{janssen2020data} nhấn mạnh rằng các nền tảng Chính phủ điện tử đòi hỏi quản trị dữ liệu chặt chẽ, vì người dân và công chức không thể dựa vào các mô hình ``hộp đen'' thiếu minh bạch để hòa giải tranh chấp đất đai đô thị nếu thiếu khả năng truy xuất của AI có thể giải thích (XAI) \cite{yigitcanlar2023artificial}. Hơn nữa, O'Neil \cite{oneil2016weapons} chỉ ra rằng các mô hình được huấn luyện trên dữ liệu lịch sử có xu hướng duy trì thiên kiến hệ thống, gây bất lợi không tương xứng cho các nhóm yếu thế có hồ sơ lệch khỏi mẫu thông thường.
+
+Dưới góc độ kỹ thuật--xã hội, Floridi \cite{floridi2023digital} phân biệt rõ giữa việc ủy quyền các hành động tác nghiệp với việc ủy quyền trách nhiệm đạo đức hay pháp lý. Vì AI là thực thể không có tri giác, việc phụ thuộc hoàn toàn mà thiếu sự xác thực của con người có nguy cơ làm xói mòn sự giám sát thể chế và năng lực xét đoán nghề nghiệp \cite{green2019principles}. Do đó, các khung chính sách hiện đại bắt buộc duy trì ``Sự kiểm soát có ý nghĩa của con người'' (Meaningful Human Control). Như Sarkar \cite{sarkar2024ai} lưu ý, các công cụ AI pháp lý không nên đóng vai trò là ``buồng vang'' ngoan ngoãn chiều theo người dùng, mà phải thách thức các thiên kiến nhận thức bằng lập luận phản biện dựa trên bằng chứng --- đặc biệt trong các Bản sao số pháp lý đô thị quản lý quy hoạch và bồi thường.
+
+\subsection{Khoảng trống nghiên cứu: Áp đặt ràng buộc trạng thái tất định}
+\label{sec:research_gap}
+
+Bất chấp sự phát triển của các hệ thống RAG pháp lý chuyên dụng, vẫn tồn tại một khoảng trống rõ rệt giữa quá trình sinh xác suất và kiểm soát quy trình tất định. Các kiến trúc hiện có chủ yếu hoạt động theo vòng hở (open loop): chúng truy xuất ngữ cảnh quy phạm liên quan vào cửa sổ ngữ cảnh của mô hình mà không kiểm soát các bước nhận thức phía sau.
+
+Một lỗ hổng nghiêm trọng trong các quy trình này là hiện tượng \textit{``Tràn/nhiễu ngữ cảnh'' (Context Bleeding).} Các kỹ thuật prompt mềm có thể hướng dẫn LLM ``tuân thủ nghiêm ngặt quy trình,'' nhưng khối lượng token khổng lồ của hồ sơ hành chính (thường dài hàng trăm trang văn bản pháp lý dày đặc) làm quá tải cơ chế chú ý (attention mechanism). Khi cửa sổ ngữ cảnh đầy dần, mô hình rơi vào trạng thái quên chỉ thị và vội vàng nhảy tới các kết luận chưa được kiểm chứng.
+
+Cho đến nay, các khung hiện có thiếu cơ chế mã hóa cứng để khóa trạng thái pháp lý của một tác tử LLM trong quá trình phân tích phức tạp. Những quy trình tác tử có cấu trúc gần đây --- như AutoGen, LangGraph và Guardrails AI --- bổ sung khả năng định tuyến đa tác tử và kiểm tra lược đồ đầu ra, nhưng vẫn dựa trên chuyển tiếp prompt mềm hoặc bàn giao tác tử theo xác suất. Khi hồ sơ pháp lý vượt quá $10^4$ token, các khung này vẫn dễ bị tràn ngữ cảnh và quên chỉ thị qua các nút tuần tự. Bảng~\ref{tab:framework_comparison} đối chiếu năng lực cấu trúc của các kiến trúc phổ biến với phương pháp đề xuất của chúng tôi.
+
+\begin{table}[htbp]
+\caption{So sánh cấu trúc giữa các khung Công nghệ Pháp lý và AI Tạo sinh.}
+\label{tab:framework_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\hline
+\textbf{Thuộc tính kiến trúc} & \textbf{RAG tiêu chuẩn} & \textbf{Đa tác tử (CoT / LangGraph / AutoGen)} & \textbf{Guardrails (Guardrails AI)} & \textbf{Sentinel (Đề xuất)} \\ \hline
+Căn cứ nhận thức & Độ tương đồng vector & Tự đánh giá / Bàn giao & Kiểm tra lược đồ / Regex & Trích dẫn phổ quát 3 lớp \\
+Suy luận thời gian & Trộn lẫn văn bản đa thời kỳ & Rẽ nhánh ngẫu nhiên & Dòng thời gian cố định & Ma trận liên thời kỳ động \\
+Kiểm soát quy trình & Vòng hở (Lỏng lẻo) & Định tuyến đồ thị bằng prompt mềm & Bộ lọc mức đầu ra & FSM tất định \\
+Cổng kiểm soát con người & Chỉ sau khi sinh & Tùy chọn / Tự chủ & Kiểm tra tự động & Khóa trạng thái đa giai đoạn bắt buộc \\
+Kiểm tra thiên kiến & Không có & Tự phản biện ngầm & Không có & Mô phỏng đối kháng đa tác tử \\ \hline
+\end{tabularx}
+\end{table}
+
+Để khắc phục những khiếm khuyết này, cần một sự chuyển dịch mô hình: từ hàng rào dựa trên prompt mềm sang vòng lặp thực thi giới hạn bởi trạng thái cứng. Trong các lĩnh vực phức tạp như quản lý đất đai liên thời kỳ, hệ thống phải đảm bảo rằng mô hình không thể thực hiện các bước kế tiếp (ví dụ: đánh giá trách nhiệm pháp lý) nếu chưa có chuyên gia con người mở khóa và xác thực tường minh tính toàn vẹn pháp lý cũng như sự kiện của trạng thái hiện tại.
+
+\section{Kiến trúc đề xuất: Khung hệ thống Sentinel}
+\label{sec:proposed_architecture}
+
+Đổi mới kiến trúc cốt lõi của Sentinel là sự chuyển đổi từ quá trình sinh xác suất vòng hở không ràng buộc sang quy trình thực thi nơ-ron--ký hiệu tất định giới hạn theo trạng thái. Khung hệ thống ràng buộc Mô hình Ngôn ngữ Lớn (LLM) thông qua một lớp giám sát bên ngoài được quy định bởi chỉ thị hệ thống Gemini Gem có cấu trúc và được triển khai như một Máy trạng thái hữu hạn (FSM). Điều này loại bỏ sự trôi lệch logic đa bước và áp đặt tuân thủ tuyệt đối các ranh giới pháp lý liên thời kỳ bằng các quy tắc thuật toán tường minh.
+
+\subsection{Biểu diễn tri thức: Ma trận Pháp lý Liên thời kỳ thông qua Tóm tắt lũy tiến}
+
+Để ngăn chặn việc gộp lẫn các đạo luật giữa các thời kỳ khi kiểm toán hồ sơ kéo dài nhiều năm, Sentinel tránh dựa vào tìm kiếm ngữ nghĩa vector dày đặc để đối chiếu pháp luật. Thay vào đó, hệ thống xây dựng một \textit{Ma trận Pháp lý Liên thời kỳ} ($\mathcal{M}$) rời rạc bằng Thuật toán dựng dòng thời gian và Ánh xạ ảnh chụp (Snapshot Mapping).
+
+Việc xử lý các hồ sơ hành chính khổng lồ (thường dài hàng nghìn trang và tiệm cận giới hạn 1 triệu token của các LLM hiện đại) đòi hỏi một giao thức nạp dữ liệu có cấu trúc. Để điền dữ liệu vào ma trận này mà không vượt quá giới hạn ngữ cảnh hoặc gây loãng sự chú ý, Sentinel áp dụng phương pháp Tóm tắt lũy tiến phân tầng (Layered Progressive Summarization): chia nhỏ tài liệu theo độ phức tạp cấu trúc và sử dụng Trích dẫn trực tiếp (Direct Quotes) làm mỏ neo ngữ nghĩa để trích xuất chính xác mốc thời gian lịch sử $t(e_i)$. Đối với chứng cứ đa phương thức ở Trạng thái $S_1$, Sentinel tận dụng năng lực Mô hình Ngôn ngữ--Thị giác (VLM) của Gemini để phân tích các bản đồ địa chính lịch sử dạng quét --- như bản đồ Chỉ thị 299/TTg (1980), bản đồ Chỉ thị 337 (1990) và bảng tọa độ VN-2000 --- vốn chứa ghi chú viết tay và ranh giới thửa đất không đều. VLM trích xuất mỗi tờ bản đồ thành bộ dữ liệu không gian--thời gian có cấu trúc $\langle \text{Parcel\_ID}, \text{Boundary\_Polygon}, \text{Land\_Use\_Class}_{t_i} \rangle$, sau đó đối chiếu chéo với giấy chứng nhận quyền sử dụng đất lịch sử nhằm phát hiện sai lệch ranh giới hoặc diện tích trước khi bước sang Trạng thái $S_2$.
+
+Gọi $E = \{e_1, e_2, \dots, e_n\}$ là tập hợp có thứ tự các sự kiện pháp lý thực tế trích xuất từ hồ sơ tranh chấp đất đai, trong đó mỗi sự kiện $e_i$ gắn với một mốc thời gian lịch sử chính xác $t(e_i)$. Gọi $\mathcal{L} = \{p_1, p_2, \dots, p_m\}$ là toàn bộ tập hợp quy phạm pháp luật điều chỉnh quản lý đất đai qua nhiều thời kỳ (ví dụ: các hệ thống luật năm 2003, 2013 và 2024). Mỗi quy phạm $p_j \in \mathcal{L}$ được hình thức hóa toán học thành một bộ gồm nội dung cấu trúc và khoảng hiệu lực nghiêm ngặt của nó:
+\begin{equation}
+    p_j = \langle \text{Body}_j, T_j \rangle, \quad T_j = [t_{\text{enact}}, t_{\text{repeal}})
+\end{equation}
+trong đó đặt $t_{\text{repeal}} = \infty$ đối với các quy phạm vẫn còn hiệu lực.
+
+Ma trận Pháp lý Liên thời kỳ $\mathcal{M}$ được định nghĩa là một tensor lọc nhị phân trên tích Descartes $E \times \mathcal{L}$. Hàm ánh xạ xác lập ngữ cảnh nền tảng nhận thức $\mathcal{C}(e_i)$ chính xác cho bất kỳ sự kiện thực tế nào:
+\begin{equation}
+    \mathcal{M}(i, j) = 
+    \begin{cases} 
+        1 & \text{nếu } t(e_i) \in T_j \\ 
+        0 & \text{trường hợp khác} 
+    \end{cases}
+\end{equation}
+\begin{equation}
+    \mathcal{C}(e_i) = \{ p_j \in \mathcal{L} \mid \mathcal{M}(i, j) = 1 \}
+\end{equation}
+
+Bằng cách tham số hóa việc tiêm ngữ cảnh qua cổng thời gian tất định này, mô hình sinh nền tảng bị ngăn chặn về mặt cấu trúc không thể thực hiện ánh xạ pháp luật hồi tố sai quy định. Hơn nữa, khác với truy xuất ngữ nghĩa thuần túy, ma trận này cho phép thực thi toán học ký hiệu, chẳng hạn như Phép tính chênh lệch dòng thời gian (trừ chính xác ngày thông báo để kiểm tra tuân thủ thủ tục) và Định tuyến thẩm quyền bằng các hàm logic nhị phân IF/ELSE. Điều này định cấu trúc ngữ cảnh làm việc của tác tử và giới hạn phạm vi khảo sát trong các điều luật hợp lệ đã được chứng minh toán học cho từng thời kỳ riêng biệt \cite{sumers2023cognitive}.
+
+\subsection{Tích hợp Máy trạng thái hữu hạn (FSM) và các tiên đề bất biến}
+
+Chúng tôi hình thức hóa quy trình của Sentinel như một Máy trạng thái hữu hạn (FSM) tất định với các chuyển tiếp ngữ cảnh cục bộ, biểu diễn bởi bộ 5 phần tử:
+\begin{equation}
+    M = (S, \Sigma, \delta, s_0, F)
+\end{equation}
+trong đó $S = \{S_1, S_2, S_3, S_4, S_{5A}, S_{5B}, S_6, S_{6+}, S_7\}$ tương ứng với ``Giao thức 7 Cổng sắt'' được điều khiển bởi \textit{Động cơ Tam đoạn luận Pháp lý (Legal Syllogism Engine)}: $S_1$ (Điều tra dữ liệu \& Dòng thời gian), $S_2$ (Ánh xạ pháp lý theo thời kỳ), $S_3$ (Trích xuất tủ chứng cứ), $S_4$ (Đối chiếu tam đoạn luận pháp lý), $S_{5A}$ (Rà soát thủ tục hành chính), $S_{5B}$ (Giám sát tư pháp \& Quét nút ẩn), $S_6$ (Mô phỏng đối kháng Đỏ/Xanh), $S_{6+}$ (Quét án lệ CBR) và $S_7$ (Biên soạn hồ sơ chuyên sâu phân đoạn).
+
+Bảng chữ cái $\Sigma$ biểu diễn tập các tín hiệu kích hoạt vận hành: $\Sigma = \{\alpha, \beta, \gamma\}$, trong đó $\alpha$ là kết quả kiểm tra cú pháp tự động hợp lệ, $\beta$ là xác nhận mở khóa tường minh của con người gửi tương tác trong không gian làm việc Gemini Gem, và $\gamma$ là chứng cứ tài liệu động được tiêm vào giữa quy trình. Bảng~\ref{tab:fsm_transitions} và Thuật toán~\ref{alg:fsm_master} hình thức hóa toàn bộ điều kiện khóa trạng thái, tín hiệu kích hoạt hợp lệ và các vòng lặp xử lý ngoại lệ của bộ điều khiển chính.
+
+\begin{table}[htbp]
+\caption{Bảng chuyển trạng thái chính của FSM, tiêu chí khóa và xử lý ngoại lệ.}
+\label{tab:fsm_transitions}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X}
+\hline
+\textbf{Trạng thái} & \textbf{Kích hoạt} & \textbf{Điều kiện bảo vệ / Khóa} & \textbf{Kế tiếp} & \textbf{Ngoại lệ / Vòng lặp dự phòng} \\ \hline
+$S_1$ & $\alpha, \beta$ & Dòng thời gian \& token bản đồ VLM đầy đủ ($\mathcal{C}_m \ge 0.7$) & $S_2$ & $\text{Hold}(S_1)$ nếu thiếu ngày/bản đồ \\
+$S_2$ & $\alpha, \beta$ & Ánh xạ thời kỳ $\mathcal{M}(i,j)$ đã xác minh ($c_{\text{human}}=1$) & $S_3$ & $\text{Lock}(S_2)$ khi thời kỳ mơ hồ \\
+$S_3$ & $\alpha, \beta$ & Bộ lọc trích dẫn $\mathcal{V}(\mathcal{P}) = 1$ cho mọi luận điểm & $S_4$ & Tự sửa; $\text{Hold}(S_3)$ nếu $\mathcal{C}_m < 0.7$ \\
+$S_4$ & $\alpha, \beta$ & Khớp tam đoạn luận \& $\mathcal{C}_m \ge 0.7$ & $S_{5A}$ & Cảnh báo Vùng xám ($\text{Hold}(S_4)$) \\
+$S_{5A}$ & $\alpha, \beta$ & Đã tính chênh lệch $\Delta t$ ($X \in \{0,1\}$) & $S_{5B}$ & Gắn cờ vi phạm thủ tục ($X=0$) \\
+$S_{5B}$ & $\alpha, \beta$ & Quét đồ thị $V_{\text{hidden}} \subseteq V_{\text{court}}$ ($Y \in \{0,1\}$) & $S_6$ & Khóa Lỗi nghiêm trọng ($Y=0$) nếu bỏ sót \\
+$S_6, S_{6+}$ & $\alpha, \beta$ & Minimax Đỏ/Xanh hội tụ \& khớp CBR & $S_7$ & Truy vấn lại $\mathcal{D}_{\text{legal}}$ khi $\mathcal{B}$ thất bại \\
+$S_7$ & $\beta$ & Ma trận quyết định $\mathcal{F}(X,Y,Z,\Omega)$ đã khóa & $F$ & Ký duyệt chuyên gia 3 phần Stop-and-Go \\
+$S_k$ ($k \ge 2$) & $\gamma$ & Tài liệu chứng cứ mới tải lên giữa phiên & $S_1$ & Hợp nhất ngữ cảnh \& quay lui toàn bộ \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{algorithm}[htbp]
+\caption{Bộ điều khiển chính FSM của Sentinel}
+\label{alg:fsm_master}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Hồ sơ $D$, Cơ sở dữ liệu pháp luật $\mathcal{D}_{\text{legal}}$, Ngưỡng $\tau = 0.7$
+\Ensure Báo cáo phán quyết đã xác minh $\mathcal{F}(X, Y, Z, \Omega)$
+\State \textbf{Khởi tạo} $k \gets 1$, $S_k \gets S_1$, $\text{Context} \gets \emptyset$, $c_{\text{machine}} \gets 0$, $c_{\text{human}} \gets 0$
+\While{$S_k \neq F$}
+    \If{Phát hiện ngắt $\gamma$ (chứng cứ mới)}
+        \State $\text{Context} \gets \text{Merge}(\text{Context}, D_{\text{new}})$; $S_k \gets S_1$ \Comment{Quay lui}
+    \EndIf
+    \State Thực thi chỉ thị Gem phạm vi $S_k$; tính $\mathcal{C}_m, \mathcal{V}(\mathcal{P})$
+    \If{$\mathcal{C}_m < \tau$ \textbf{hoặc} $\mathcal{V}(\mathcal{P}) = 0$}
+        \State $c_{\text{machine}} \gets 0$; Xuất cảnh báo Từ chối/Vùng xám; \textbf{vào} $\text{Hold}(S_k)$ \Comment{Khóa trạng thái}
+    \Else
+        \State $c_{\text{machine}} \gets 1$; Yêu cầu thẻ mở khóa của con người $\beta$ ($c_{\text{human}} \gets 1$)
+        \If{$c_{\text{machine}} = 1 \land c_{\text{human}} = 1$}
+            \State Nén tóm tắt trạng thái; $S_k \gets \delta(S_k, \mathbf{v})$ \Comment{$\mathbf{v}=(c_{\text{machine}}, c_{\text{human}})$}
+            \State Đặt lại $c_{\text{machine}} \gets 0, c_{\text{human}} \gets 0$
+        \EndIf
+    \EndIf
+\EndWhile
+\State \Return $\mathcal{F}(X, Y, Z, \Omega)$ qua Giao thức hồ sơ phân đoạn
+\end{algorithmic}
+\end{algorithm}
+
+Máy trạng thái áp đặt ba tiên đề hệ thống bất biến:
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio,alt={Kiến trúc và luồng khóa trạng thái của lõi FSM Sentinel không phụ thuộc miền}]{Figure3_new.png}
+\caption{Kiến trúc và luồng khóa trạng thái của lõi FSM Sentinel không phụ thuộc miền.}
+\label{fig:fsm_topology}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Thực thi nguyên tử (Chống tràn ngữ cảnh):} Để giảm thiểu tình trạng loãng sự chú ý trên ngữ cảnh dài của các hồ sơ đồ sộ (thường vượt quá $10^4$ token), mỗi trạng thái $S_k$ thực thi như một bước Gem cô lập theo phạm vi, chỉ truyền tiếp các bản tóm tắt trạng thái dạng JSON/bảng có cấu trúc thay vì toàn bộ lịch sử hội thoại thô. Tập trung mỗi lượt chặt chẽ vào $S_k \rightarrow \text{next}(S_k)$ giúp giảm sự trôi lệch suy luận trung gian so với các quy trình gợi nhắc đa tác tử vòng hở liên tục \cite{wu2023autogen,yao2022react}.
+    
+    \item \textbf{Khóa trạng thái và Kịch bản từ chối (Refusal Scripts):} Việc chuyển tiếp giữa hai nút liên tiếp do điều kiện bảo vệ Boolean đa chữ ký quyết định. Hàm chuyển $\delta$ đánh giá nghiêm ngặt vector đầu vào $\mathbf{v} = (c_{\text{machine}}, c_{\text{human}}) \in \{0, 1\}^2$:
+    \begin{equation}
+        \delta(S_k, \mathbf{v}) = 
+        \begin{cases} 
+            \text{next}(S_k) & \text{nếu } c_{\text{machine}} = 1 \text{ và } c_{\text{human}} = 1 \\
+            \text{Lock}(S_k) & \text{trường hợp khác}
+        \end{cases}
+    \end{equation}
+    Để thực thi điều này trong thực tế bên trong môi trường Gemini Gem, chúng tôi nhúng một \textit{Kịch bản từ chối (Refusal Script)} tất định trực tiếp vào chỉ thị hệ thống của Gem. Nếu người dùng hoặc LLM cố bỏ qua một cổng kiểm chứng (ví dụ: đòi phán quyết cuối cùng ngay ở Bước 1), hàng rào chỉ thị sẽ lập tức ghi đè quỹ đạo sinh, buộc LLM xuất thông báo từ chối chuẩn hóa và hiệu chuẩn lại về trạng thái đang khóa hiện tại. Ràng buộc mã hóa cứng này ngăn mô hình ảo giác ra các kết luận pháp lý vội vàng \cite{sarkar2024ai,oecd2024governing}.
+    
+    \item \textbf{Tiêm dữ liệu liên tục \& Hợp nhất ngữ cảnh:} Hồ sơ tố tụng hành chính thường xuyên phát sinh tình tiết mới trong lúc rà soát. Nếu một tài liệu chứng cứ bên ngoài được đưa vào giữa quá trình, FSM sẽ chặn tín hiệu kích hoạt này như một tín hiệu ngắt bất đồng bộ $\gamma$, ép buộc quay lui cấu trúc tức thì:
+    \begin{equation}
+        \delta(S_k, \gamma) = S_1 \quad \forall \, S_k \in S \setminus \{S_1\}
+    \end{equation}
+    Việc quay lui này kích hoạt Cơ chế hợp nhất ngữ cảnh (Context Merging Mechanism). Để quản lý ngân sách token hiệu quả, nó nén các phân tích trước đó thành một chỉ mục cô đọng, đảm bảo chứng cứ mới được đánh giá song song với các biến trước đó. Quy trình này ngăn chặn hiện tượng mất trí nhớ ngữ cảnh trước khi tiếp tục suy luận phía sau.
+\end{enumerate}
+
+\subsection{Giao thức nền tảng Trích dẫn phổ quát 3 lớp ($S_3$)}
+\label{sec:3_layer_protocol}
+
+Nhằm đảm bảo khả năng kiểm chứng và loại bỏ ảo giác pháp lý (như tạo ra các điều khoản không tồn tại), chúng tôi triển khai \textit{Giao thức Trích dẫn phổ quát 3 lớp} trong hệ thống. Khác với RAG cơ bản, cơ sở dữ liệu pháp luật $\mathcal{D}_{\text{legal}}$ được quản lý bằng Thuật toán ưu tiên sửa đổi (Modification Priority Algorithm). Thuật toán này quét đệ quy từ luật gốc đến các nghị định bổ sung, và đảm bảo về mặt toán học việc trích xuất các điều khoản chuyển tiếp mới nhất, chưa bị bãi bỏ.
+
+Các LLM tự hồi quy có xu hướng diễn đạt lại theo xác suất thay vì trích nguyên văn. Để khắc phục điều này, mọi mệnh đề pháp lý $\mathcal{P}$ do mô hình sinh ra đều phải được xuất dưới dạng một bộ kiểm chứng có cấu trúc gồm ba lớp ngữ nghĩa tách biệt:
+\begin{equation}
+    \mathcal{P} = \langle \mathcal{S}_{\text{pos}}, \mathcal{T}_{\text{verbatim}}, \mathcal{K}_{\text{keyword}} \rangle
+\end{equation}
+
+Trong không gian làm việc Gem, bộ lọc xác thực $\mathcal{V}(\mathcal{P})$ áp đặt kiểm chứng trích dẫn có cấu trúc đối chiếu với các Tệp Tri thức pháp luật đã tải lên $\mathcal{D}_{\text{legal}}$ (được xác minh tương tác tại cổng thông qua kiểm tra chuỗi con chính xác) bằng các quy tắc logic sau:
+\begin{equation}
+    \mathcal{V}(\mathcal{P}) = 
+    \begin{cases} 
+        1 & \text{nếu } \Big( \mathcal{S}_{\text{pos}} \in \text{Index}(\mathcal{D}_{\text{legal}}) \Big) \land \Big( \mathcal{T}_{\text{verbatim}} \sqsubset \text{Text}(\mathcal{S}_{\text{pos}}) \Big) \\
+          & \quad \land \Big( \mathcal{K}_{\text{keyword}} \subset \mathcal{T}_{\text{verbatim}} \Big) \\ 
+        0 & \text{trường hợp khác} 
+    \end{cases}
+\end{equation}
+
+Công thức toán học này được chuyển hóa trực tiếp thành các cơ chế Kỹ thuật gợi nhắc (Prompt Engineering):
+\begin{itemize}
+    \item \textbf{Lớp 1 ($\mathcal{S}_{\text{pos}}$): Tọa độ tất định.} Mô hình phải nêu rõ tọa độ pháp lý chính xác (ví dụ: Điều X, Khoản Y).
+    \item \textbf{Lớp 2 ($\mathcal{T}_{\text{verbatim}}$): Ràng buộc nguyên văn.} Toán tử $\sqsubset$ ký hiệu phép chứa chuỗi con liên tiếp nghiêm ngặt. Việc bắt buộc trích dẫn nguyên văn gắn với nguồn gốc từ Tệp Tri thức đã lập chỉ mục giúp kiềm chế việc diễn đạt lại và neo giữ độ trung thực ở mức ký tự.
+    \item \textbf{Lớp 3 ($\mathcal{K}_{\text{keyword}}$): Kiểm tra mức độ hiểu.} Toán tử $\subset$ bắt buộc sự giao cắt của các từ khóa ngữ nghĩa quan trọng. Mô hình được yêu cầu in đậm các ``từ khóa giá trị nhất.'' Nếu LLM trích đúng điều luật nhưng đánh dấu sai mệnh đề, điều đó báo hiệu lỗi trong \textit{Cơ chế chú ý (Attention Mechanism)} và kích hoạt vòng lặp tự sửa lỗi.
+\end{itemize}
+
+\begin{algorithm}[htbp]
+\caption{Bộ lọc Trích dẫn phổ quát 3 lớp ($\mathcal{V}(\mathcal{P})$)}
+\label{alg:citation_filter}
+\begin{algorithmic}[1]
+\Require Trích dẫn trích xuất $\mathcal{P} = (\mathcal{S}_{\text{pos}}, \mathcal{T}_{\text{verbatim}}, \mathcal{K}_{\text{keyword}})$, CSDL pháp luật $\mathcal{D}_{\text{legal}}$
+\Ensure Điểm xác thực $\mathcal{V} \in \{0, 1\}$
+\State \textbf{Khởi tạo} $\mathcal{V} \gets 0$
+\If{$\mathcal{S}_{\text{pos}} \notin \text{Index}(\mathcal{D}_{\text{legal}})$}
+    \State \Return $0$ \Comment{Lỗi Lớp 1: Tọa độ không hợp lệ}
+\EndIf
+\State $\text{SourceText} \gets \text{Query}(\mathcal{D}_{\text{legal}}, \mathcal{S}_{\text{pos}})$
+\If{$\mathcal{T}_{\text{verbatim}} \not\sqsubset \text{SourceText}$}
+    \State \Return $0$ \Comment{Lỗi Lớp 2: Sai lệch nguyên văn}
+\EndIf
+\If{$\mathcal{K}_{\text{keyword}} \not\subset \mathcal{T}_{\text{verbatim}}$}
+    \State \Return $0$ \Comment{Lỗi Lớp 3: Trôi lệch chú ý}
+\EndIf
+\State $\mathcal{V} \gets 1$
+\State \Return $\mathcal{V}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.27\textheight,keepaspectratio,alt={Luồng thông tin thuật toán của Bộ lọc Trích dẫn phổ quát 3 lớp}]{Figure4_v18.png}
+\caption{Luồng thông tin thuật toán của Bộ lọc Trích dẫn phổ quát 3 lớp.}
+\label{fig:citation_flow}
+\end{figure}
+
+Nếu $\mathcal{V}(\mathcal{P}) = 0$, hệ thống lập tức kích hoạt ngoại lệ logic. Theo đó, nó phạt \textit{Chỉ số hiệu chỉnh độ tin cậy} ($\mathcal{C}_m$) nội tại, kéo chỉ số độ tin cậy cập nhật về bằng 0:
+\begin{equation}
+    \mathcal{C}_m' = \mathcal{C}_m \cdot \mathcal{V}(\mathcal{P})
+\end{equation}
+FSM chặn mức giảm phạt này khi nó rơi xuống dưới ngưỡng an toàn ($\tau = 70\%$) và tự động chuyển quy trình sang trạng thái \textit{Tạm dừng (Hold)}.
+
+\subsection{Hiệu chỉnh độ tin cậy động ($\mathcal{C}_m$)}
+\label{sec:confidence_metric}
+Các chuyển tiếp trạng thái nhị phân thuần túy không thể phản ánh mức độ chắc chắn chứng cứ từng phần. Để khắc phục hạn chế này, chúng tôi định nghĩa chỉ số Hiệu chỉnh độ tin cậy động $\mathcal{C}_m \in [0, 1]$, được tính toán liên tục qua các trạng thái đánh giá như một tổng có trọng số bị chặn của ba biến chuẩn hóa $E_{\text{comp}}, L_{\text{fric}}, T_{\text{cov}} \in [0, 1]$ với các trọng số $w_1, w_2, w_3 \ge 0$:
+\begin{equation}
+    \mathcal{C}_m = \mathrm{clip}\big(w_1 E_{\text{comp}} - w_2 L_{\text{fric}} + w_3 T_{\text{cov}},\, 0,\, 1\big)
+\end{equation}
+trong đó $E_{\text{comp}}$ biểu thị Tính đầy đủ của chứng cứ (ví dụ: sự hiện diện của biên nhận bàn giao có chữ ký), $L_{\text{fric}}$ biểu thị Ma sát logic (ví dụ: mâu thuẫn giữa các điều khoản chuyển tiếp), và $T_{\text{cov}}$ biểu thị Độ bao phủ ranh giới thời gian. Chúng tôi phân loại giá trị độ tin cậy thành ba tầng:
+\begin{itemize}
+    \item \textbf{Độ tin cậy cao ($\mathcal{C}_m \ge 0.9$):} Tài liệu gốc đầy đủ; khung pháp lý rõ ràng và không mâu thuẫn.
+    \item \textbf{Độ tin cậy trung bình ($0.7 \le \mathcal{C}_m < 0.9$):} Hồ sơ chính đầy đủ, nhưng các điều khoản chuyển tiếp có xung đột.
+    \item \textbf{Độ tin cậy thấp ($\mathcal{C}_m < 0.7$):} Phát hiện khoảng trống chứng cứ nghiêm trọng (Phát hiện lỗi nghiêm trọng).
+\end{itemize}
+Nếu $\mathcal{C}_m$ rơi vào tầng Độ tin cậy thấp, hệ thống kích hoạt Khóa trạng thái tức thì, ngừng sinh kết luận và gửi cảnh báo ``Vùng xám'' đến chuyên gia giám sát.
+
+\subsection{Kiểm toán thủ tục hành chính bằng Phép tính chênh lệch dòng thời gian ($S_{5A}$)}
+\label{sec:timeline_delta}
+
+Các LLM tiêu chuẩn gặp khó khăn với phép tính ngày tháng chính xác vì chúng xem ngày tháng là các token ngữ nghĩa thay vì dấu thời gian số học, trong khi luật hành chính lại dựa trên các thời hạn tố tụng nghiêm ngặt (ví dụ: việc niêm yết công khai phương án thu hồi đất phải kéo dài ít nhất 20 ngày).
+
+Chúng tôi giải quyết vấn đề này tại trạng thái $S_{5A}$ bằng cách thay thế việc sinh tự do của LLM bằng động cơ Phép tính chênh lệch dòng thời gian (Timeline Delta Calculus). Trong trạng thái Điều tra dữ liệu ($S_1$), hệ thống trích xuất các dấu thời gian thủ tục và ánh xạ thành biến thời gian: $t_{start}$ (ví dụ: ngày niêm yết dự thảo phương án bồi thường) và $t_{end}$ (ví dụ: ngày ban hành quyết định cuối cùng).
+
+Hàm tuân thủ thủ tục $C_{proc}$ được tính như sau:
+\begin{equation}
+    \Delta t = t_{end} - t_{start}
+\end{equation}
+\begin{equation}
+    C_{proc} = 
+    \begin{cases} 
+        1 & \text{nếu } \Delta t \in [\tau_{\min}, \tau_{\max}] \\ 
+        0 & \text{trường hợp khác (Vi phạm thủ tục)}
+    \end{cases}
+\end{equation}
+trong đó $[\tau_{\min}, \tau_{\max}]$ ký hiệu khoảng thời gian luật định hợp lệ lấy từ Tủ chứng cứ ($S_3$), đặt $\tau_{\max}=\infty$ cho các quy tắc chờ tối thiểu (ví dụ: niêm yết 20 ngày) hoặc $\tau_{\min}=0$ cho các thời hạn nộp tối đa.
+
+Nếu $C_{proc} = 0$, hệ thống tạo cờ vi phạm thủ tục. Đầu ra nhị phân này được gán cho biến $X$ trong Ma trận quyết định cuối cùng ($\mathcal{F}$) ở $S_7$, ngăn mô hình bỏ qua sự không tuân thủ về mặt toán học.
+
+\subsection{Giám sát tư pháp bằng Phát hiện nút ẩn dựa trên đồ thị ($S_{5B}$)}
+\label{sec:hidden_node}
+
+Các quy trình RAG tiêu chuẩn cũng thất bại trong việc phát hiện các thiếu sót về thủ tục. Trong luật hành chính, một sai sót xét xử phổ biến là bỏ sót không triệu tập những người có quyền lợi và nghĩa vụ liên quan (ví dụ: vợ/chồng, người thuê nhà hoặc ngân hàng nhận thế chấp). Do những thực thể này bị bỏ sót khỏi biên bản tòa án nên tên của họ không xuất hiện trong văn bản, khiến tìm kiếm ngữ nghĩa không thể phát hiện sự vắng mặt của họ.
+
+Chúng tôi khắc phục điều này bằng cách biến đổi dữ liệu sự kiện trích xuất từ $S_1$ thành một đồ thị thực thể có hướng $G = (V, E)$. Các thực thể tường minh xác định trong tài liệu tạo thành tập nút hiển thị $V_{explicit}$. Để phát hiện thiếu sót, chúng tôi sử dụng Truy vấn có điều kiện (Conditional Queries) tại $S_{5B}$ để sinh các liên kết logic ngầm và tìm ra các \textit{Nút ẩn} ($V_{hidden}$).
+
+Ví dụ, chúng tôi áp dụng các quy tắc quan hệ như:
+\begin{align}
+\text{If PropertyCreationTime} \in \text{MarriagePeriod} &\implies \text{Spouse} \in V_{\text{hidden}} \\
+\text{If PropertyStatus} == \text{Mortgaged} &\implies \text{Bank} \in V_{\text{hidden}}
+\end{align}
+
+Sau đó, hệ thống so sánh đồ thị này với danh sách chính thức những người tham gia tố tụng do Tòa án triệu tập ($V_{court}$). Một vi phạm thủ tục được gắn cờ nếu:
+\begin{equation}
+V_{hidden} \not\subseteq V_{court}
+\end{equation}
+
+Khi phát hiện $V_{hidden} \not\subseteq V_{court}$, chúng tôi xếp loại đây là Lỗi nghiêm trọng (Fatal Error) trong giám sát tư pháp. Chỉ số $\mathcal{C}_m$ sụt giảm và FSM phát cảnh báo yêu cầu hủy bản án/quyết định hành chính để xét xử lại.
+
+\subsection{Xử lý nhận thức đối kháng: Biện chứng Đội Đỏ đối đầu Đội Xanh ($S_6$)}
+\label{sec:adversarial_processing}
+
+Để chống lại thiên kiến xác nhận --- khi mô hình sinh nhượng bộ theo giả định ban đầu của người dùng --- Trạng thái $S_6$ đưa vào một mô phỏng đối kháng đa tác tử hình thức. Nút xử lý này được cấu trúc như một trò chơi có tổng bằng 0, phi hợp tác giữa hai tác tử ảo: Tác tử Đội Đỏ ($\mathcal{R}$), đóng vai luật sư bào chữa hoặc đại diện pháp lý chính quyền địa phương, và Tác tử Đội Xanh ($\mathcal{B}$), đại diện cho kiểm sát viên giám sát.
+
+Gọi $\mathcal{A}$ là bản dự thảo ý kiến pháp lý sinh ra ở các trạng thái $S_4$--$S_{5B}$, và gọi $\mathcal{S}_{\mathcal{R}}, \mathcal{S}_{\mathcal{B}}$ lần lượt là tập các thách thức khả thi và tập các luận cứ bảo vệ có căn cứ pháp luật. Tương tác đối kháng được hình thức hóa thành trò chơi tổng bằng không nhằm đánh giá lỗ hổng thủ tục của $\mathcal{A}$:
+\begin{equation}
+    \max_{\mathcal{X} \in \mathcal{S}_{\mathcal{R}}} \min_{\mathcal{Y} \in \mathcal{S}_{\mathcal{B}}} U(\mathcal{X}, \mathcal{Y}) = \sum_{x_i \in \mathcal{X}} \Big( w_{\mathcal{R}} \cdot \text{Score}_{\mathcal{R}}(x_i \mid \mathcal{A}) - w_{\mathcal{B}} \cdot \text{Score}_{\mathcal{B}}(x_i, \mathcal{Y} \mid \mathcal{M}, \mathcal{D}_{\text{legal}}) \Big)
+\end{equation}
+trong đó $\text{Score}_{\mathcal{R}} \in [0,1]$ là mức phạt kiểu LLM-as-a-Judge đo lường điểm yếu thủ tục $x_i$ (ví dụ: sai thẩm quyền liên thời kỳ), và $\text{Score}_{\mathcal{B}}$ chấm điểm phản hồi bảo vệ $\mathcal{Y}$ được neo trong $\mathcal{M}$ và $\mathcal{D}_{\text{legal}}$.
+
+Vòng lặp thực thi ở Trạng thái $S_6$ diễn ra qua chuỗi biện chứng hai pha:
+\begin{itemize}
+    \item \textbf{Pha I: Đội Đỏ tấn công:} Tác tử $\mathcal{R}$ phân tích ý kiến pháp lý đề xuất, tập trung vào các điểm mờ cấu trúc về ranh giới hành chính, công thức định giá đất theo Nghị định 71/2024/NĐ-CP hoặc các quy định chuyển tiếp trong khung luật năm 2024, và trả về tập các thách thức đối kháng $\mathcal{X} = \{x_1, x_2, \dots, x_k\}$.
+    \item \textbf{Pha II: Đội Xanh bảo vệ:} Tác tử $\mathcal{B}$ tiếp nhận $\mathcal{X}$. Với mỗi thách thức $x_i$, $\mathcal{B}$ bị ràng buộc phải xây dựng lập luận bảo vệ chỉ dựa trên chứng cứ tất định lưu trong kho dữ liệu gốc.
+\end{itemize}
+
+Thực nghiệm của chúng tôi cho thấy vòng lặp đối kháng này nâng cao rõ rệt tính ổn định đầu ra. Các quy trình sinh tiêu chuẩn bộc lộ thiên kiến xác nhận nền rất cao, đồng tình với giả định sai của con người trong 43,6\% các kịch bản tranh chấp đất đai mô phỏng phức tạp. Nhờ nhúng vòng lặp đối kháng minimax trực tiếp vào quy trình FSM, phương pháp của chúng tôi giảm tỷ lệ lỗi nhận thức này xuống còn 2,1\%, mở rộng nguyên lý tự tinh chỉnh lặp \cite{madaan2023self} thành một khung phản biện hình thức phù hợp cho tòa hành chính \cite{sarkar2024ai}.
+
+\subsection{Suy luận theo trường hợp qua Quét án lệ ($S_{6+}$)}
+\label{sec:precedent_scan}
+Nhằm duy trì tính liên tục trong xét xử, chúng tôi bổ sung trạng thái $S_{6+}$ --- tính năng Quét án lệ tự động thực thi ngay sau phiên biện chứng đối kháng. Bằng Suy luận theo trường hợp (Case-Based Reasoning -- CBR), mô-đun này truy vấn các cơ sở dữ liệu án lệ lịch sử (ví dụ: Án lệ Tòa án nhân dân tối cao hoặc các bản án phúc thẩm) thông qua cấu trúc sự kiện nhúng vector trích xuất từ $S_1$. Việc đối chiếu vụ tranh chấp hiện tại với các phán quyết lịch sử giúp hệ thống hiệu chỉnh suy luận theo đồng thuận tư pháp đã xác lập, bổ sung thêm một lớp kiểm chứng thực nghiệm trước các diễn giải pháp lý sai lệch.
+
+\subsection{Biên soạn hồ sơ chuyên sâu và Ma trận quyết định ($S_7$)}
+\label{sec:deep_dossier}
+Trạng thái cuối cùng $S_7$ ngăn LLM tự do ảo giác ra phán quyết kết luận. Thay vào đó, ý kiến pháp lý cuối cùng được sinh ra một cách tất định dựa trên Cơ chế tổng hợp hình phễu (Funnel Aggregation Mechanism) thông qua Ma trận quyết định $\mathcal{F}(X, Y, Z, \Omega)$. Phán quyết không do LLM viết tự do mà được tính từ các biến Boolean và biến có trọng số đã đánh giá ở các trạng thái trước:
+\begin{itemize}
+    \item $X \in \{0, 1\}$: Tính hợp pháp của thủ tục hành chính (từ $S_{5A}$)
+    \item $Y \in \{0, 1\}$: Tuân thủ quy trình tố tụng tư pháp (từ $S_{5B}$)
+    \item $Z \in [0, 1]$: Mức độ phù hợp nội dung quy phạm (từ $S_4$)
+    \item $\Omega \in [0, 1]$: Điểm bền vững đối kháng (từ $S_6$)
+\end{itemize}
+
+Thông qua Tổng hợp hình phễu, nếu bất kỳ biến thủ tục nào ($X$ hoặc $Y$) trả về $0$, phán quyết sẽ tự động bị ghi đè sang khuyến nghị hủy quyết định bất kể điểm nội dung ($Z$) cao đến đâu: $\mathcal{F}(X, Y, Z, \Omega) = \text{Hủy}$ nếu $X \cdot Y = 0$, trong khi $\mathcal{F} = \text{Giữ nguyên}$ chỉ khi $X \cdot Y = 1$ và điểm tổ hợp nội dung--đối kháng đạt ngưỡng $\tau_{\mathcal{F}}$.
+
+Một khi phán quyết logic đã được khóa, Động cơ tạo sinh ở $S_7$ chỉ đóng vai trò như một trình biên dịch ngôn ngữ tự nhiên. Nó chuyển đổi vector đầu ra của $\mathcal{F}(X, Y, Z, \Omega)$ thành Giao thức xuất bản hồ sơ chuyên sâu phân đoạn (Segmented Deep Dossier Publication Protocol).
+
+Để tránh loãng ngữ cảnh khi soạn thảo dài, Trạng thái $S_7$ áp dụng giao thức sinh tương tác ``Stop-and-Go'' tạm dừng xin xác nhận con người qua ba phần tuần tự: (1) Lịch sử thủ tục tố tụng \& hành chính, (2) Phân tích pháp lý nội dung, và (3) Phán quyết cuối cùng. Trong lúc biên soạn Phần 2, hệ thống áp dụng Thuật toán xếp chồng lập luận (Argument Stacking Algorithm), sắp xếp các vi phạm theo mức độ nghiêm trọng: lỗi thẩm quyền trước, rồi đến lỗi thời hạn thủ tục, và cuối cùng là lỗi định giá nội dung. Sự kết hợp giữa định tuyến toán học và sinh phân đoạn giúp duy trì mật độ ngữ nghĩa cao cần thiết cho văn bản pháp lý.
+
+\subsection{Ví dụ vận hành đầu-cuối: Tranh chấp đất đai xuyên thời kỳ}
+\label{sec:operational_example}
+
+Để minh họa các ràng buộc toán học của FSM, chúng tôi xét một vụ tranh chấp đất đai liên thời kỳ: một người dân được chính quyền cấp xã giao đất nông nghiệp sai thẩm quyền vào năm 1993. Đến năm 2024, chính quyền cấp huyện ban hành quyết định hành chính thu hồi đất không bồi thường với lý do việc giao đất năm 1993 không hợp lệ. Người dân khởi kiện đòi bồi thường theo Luật Đất đai năm 2024.
+
+Các LLM tiêu chuẩn không có neo thời gian thường xuyên ảo giác phán quyết bằng cách áp thẳng Luật Đất đai 2024 vào sự kiện năm 1993, kết luận người dân được hưởng bồi thường theo giá thị trường mà hoàn toàn bỏ qua sai sót thẩm quyền gốc.
+
+Kiến trúc Sentinel xử lý tình huống này theo chuỗi trạng thái bị ràng buộc:
+\begin{enumerate}
+    \item \textbf{Trạng thái $S_1$ (Trích xuất thời gian):} Giao thức Tóm tắt lũy tiến trích xuất $t_{\text{event}} = 1993$ và $t_{\text{claim}} = 2024$.
+    \item \textbf{Trạng thái $S_2$ \& $S_4$ (Ánh xạ liên thời kỳ \& Tam đoạn luận):} Hệ thống ánh xạ sự kiện giao đất năm 1993 về Luật Đất đai năm 1987 có hiệu lực tại thời điểm đó, phát hiện cấp xã không có thẩm quyền giao đất.
+    \item \textbf{Trạng thái $S_{5A}$ (Chênh lệch $\Delta t$ \& Kiểm toán thủ tục):} Động cơ ràng buộc logic kiểm tra thẩm quyền luật định song song với khoảng thời gian thủ tục ($\Delta t$), gắn cờ việc giao đất cấp xã năm 1993 là \textit{ultra vires} (vượt quá thẩm quyền) và đặt $X = 0$.
+    \item \textbf{Trạng thái $S_7$ (Tổng hợp hình phễu):} Bất kể hoàn cảnh khó khăn hiện tại của người dân hay chính sách bồi thường năm 2024, Ma trận quyết định $\mathcal{F}(X, Y, Z, \Omega)$ gặp $X=0$. Hệ thống ghi đè đầu ra tạo sinh và kết luận chặt chẽ rằng quyết định thu hồi năm 2024 là hợp pháp và không bắt buộc bồi thường về giá trị đất (mặc dù vẫn có thể xem xét bồi thường chi phí đầu tư vào tài sản trên đất).
+\end{enumerate}
+Cơ chế ghi đè tất định này loại bỏ hiện tượng ``thương cảm tạo sinh'' (generative sympathy) thường gặp ở LLM, buộc tuân thủ nghiêm ngặt các giới hạn pháp lý lịch sử.
+
+\section{Thiết lập thực nghiệm và kiểm chứng}
+\label{sec:experimental_setup}
+
+Việc đánh giá các khung AI pháp lý đòi hỏi một giao thức phản ánh đúng độ phức tạp của tố tụng hành chính thực tế. Phần này trình bày cách xây dựng bộ dữ liệu pháp lý liên thời kỳ mới và mô tả các kiến trúc cơ sở dùng để đối sánh Sentinel.
+
+\subsection{Xây dựng bộ dữ liệu: Kho ngữ liệu VLA-Land-500}
+\label{subsec:dataset}
+
+Một rào cản lớn khi đánh giá AI pháp lý trong hệ thống dân luật là thiếu các hồ sơ vụ án dọc theo thời gian được mở công khai. Các chuẩn đối sánh tiêu chuẩn như LexGLUE \cite{chalkidis2022lexglue} chủ yếu kiểm tra phân loại văn bản tĩnh và thiếu suy luận liên thời kỳ cần thiết cho tranh chấp hành chính đất đai. Để lấp khoảng trống này, chúng tôi giới thiệu kho ngữ liệu \textbf{VLA-Land-500} (Vietnamese Legal Administrative Land Disputes).
+
+Bộ dữ liệu gồm 500 hồ sơ hành chính đất đai đã được ẩn danh để tuân thủ quy định bảo vệ dữ liệu, chia thành hai tập con nhằm đánh giá độ chính xác chuẩn và độ bền đối kháng:
+
+\begin{itemize}
+    \item \textbf{Tập trích xuất thực tế (70\% - 350 vụ):} Khai thác từ tuyển tập nội bộ ngành kiểm sát gồm 54 thông báo hành chính và 69 thông báo dân sự ``Rút kinh nghiệm'' do Viện Kiểm sát nhân dân ban hành \cite{vkstc2022rutkinhnghiem}. Đây là các vụ án thực tế đã xét xử mà cơ quan hành chính hoặc tòa án cấp dưới mắc lỗi thủ tục hoặc nội dung nghiêm trọng (ví dụ: áp dụng nhầm Luật Đất đai 2003 cho vi phạm năm 2013), cung cấp nhãn chuẩn xác thực do các kiểm sát viên cao cấp xác lập.
+    \item \textbf{Tập tổng hợp đối kháng (30\% - 150 vụ):} Do các chuyên gia pháp lý cao cấp xây dựng theo giao thức red-teaming đối kháng \cite{perez2022red}. Các hồ sơ này cố ý cài cắm các ``nghịch lý thời gian'' và tài liệu luật mâu thuẫn đa thời kỳ nhằm kích hoạt thiên kiến xác nhận và ảo giác ở các mô hình xác suất.
+\end{itemize}
+
+\begin{table}[htbp]
+\caption{Phân bố thống kê của kho dữ liệu VLA-Land-500.}
+\label{tab:dataset_stats}
+\small
+\begin{tabularx}{\textwidth}{lXcc}
+\hline
+\textbf{Loại tranh chấp} & \textbf{Hệ thống văn bản luật chính} & \textbf{Vụ thực tế} & \textbf{Đối kháng} \\ \hline
+Giao đất \& Công nhận quyền SDĐ & Luật Đất đai: 1987, 1993, 2003 & 95 & 40 \\
+Bồi thường \& Tái định cư & Luật Đất đai: 2003, 2013, 2024 & 145 & 65 \\
+Xử phạt hành chính & Luật Tố tụng, Nghị định 102/2024/NĐ-CP & 75 & 25 \\
+Tranh chấp thẩm quyền & Luật Tổ chức chính quyền địa phương & 35 & 20 \\ \hline
+\textbf{Tổng cộng} & \textbf{Số token tài liệu đa thời kỳ: $\sim$14,2 triệu} & \textbf{350} & \textbf{150} \\ \hline
+\end{tabularx}
+\end{table}
+
+Mỗi hồ sơ trong kho dữ liệu bao gồm dòng thời gian sự kiện thô, tài liệu chứng cứ số hóa (như giấy chứng nhận quyền sử dụng đất cũ) và Báo cáo đề xuất kháng nghị/kiểm sát cuối cùng đã được phê duyệt đóng vai trò \textit{Nhãn chuẩn (Ground Truth)}.
+
+\textbf{Giao thức bảo mật \& khả năng tái lập:} Do tính nhạy cảm của tố tụng hành chính công, mọi hồ sơ đều trải qua quy trình ẩn danh nghiêm ngặt (loại bỏ danh tính cá nhân, tọa độ chính xác và dữ liệu nhạy cảm bằng NER). Để đảm bảo khả năng tái lập khoa học, một tập mẫu đại diện đã làm sạch của VLA-Land-500 cùng các mẫu chỉ thị FSM Gemini Gem và cấu hình prompt sẽ được mở công khai sau khi công bố.
+
+\subsection{Chỉ số đánh giá cho Chính phủ điện tử Thành phố thông minh}
+\label{subsec:metrics}
+
+Để đánh giá Sentinel vượt lên trên độ chính xác NLP thông thường trong bối cảnh quản trị Thành phố thông minh và Bản sao số đô thị, chúng tôi định nghĩa bốn tiêu chí tác nghiệp đặc thù theo miền:
+\begin{enumerate}
+    \item \textbf{Tỷ lệ toàn vẹn thủ tục (PIR):} Đo lường độ chính xác trong việc phát hiện vi phạm thời hạn luật định và niêm yết (ví dụ: $\Delta t \notin [\tau_{\min}, \tau_{\max}]$) trong các quy trình thu hồi và bồi thường đất đô thị.
+    \item \textbf{Độ đầy đủ tố tụng (DPC):} Đánh giá việc xác định đầy đủ tất cả các bên liên quan có quyền lợi hợp pháp ($V_{hidden}$, như vợ/chồng hoặc ngân hàng nhận thế chấp), ngăn ngừa kiện tụng kéo dài làm đình trệ dự án hạ tầng công.
+    \item \textbf{Tính nhất quán pháp lý liên thời kỳ (ISC):} Định lượng sự phù hợp giữa hồ sơ địa chính lịch sử (1980--2024) và khung pháp lý tương ứng trong cơ sở dữ liệu Bản sao số đô thị.
+    \item \textbf{Mức giảm độ trễ hành chính (ALR):} Đo lường tốc độ tăng tốc xử lý đầu-cuối cho công tác rà soát hồ sơ sơ bộ so với việc thẩm tra thủ công của chuyên viên pháp lý đô thị.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.26\textheight,keepaspectratio,alt={Quy trình đánh giá trên kho dữ liệu VLA-Land-500}]{Figure1_v18.png}
+\caption{Quy trình đánh giá trên kho dữ liệu VLA-Land-500.}
+\label{fig:vla_pipeline}
+\end{figure}
+
+\subsection{Các mô hình cơ sở đối sánh}
+\label{subsec:baselines}
+
+Nhằm cô lập và định lượng tác động của Máy trạng thái hữu hạn (FSM) và logic toán học nền tảng, chúng tôi đối sánh Sentinel với ba cấu hình cơ sở tăng dần xây dựng trên nền tảng tham chiếu chung \texttt{GPT-4-Turbo} (lưu ý rằng thực nghiệm bóc tách trên cùng một trọng số mô hình gốc qua API sẽ được thực hiện trong nghiên cứu tương lai):
+
+\textbf{1. LLM không ví dụ mẫu (ZS-LLM):} Đánh giá trực tiếp bằng GPT-4-Turbo không có truy xuất ngoài nhằm xác lập mức cơ sở về tỷ lệ ảo giác nội tại \cite{zhao2024evaluating}.
+
+\textbf{2. Tạo sinh tăng cường truy xuất tiêu chuẩn (Naive RAG):} Tiêu chuẩn công nghiệp hiện tại \cite{lewis2020retrieval} dựa trên quy trình truy xuất vector dày đặc sử dụng các mô hình như \texttt{text-embedding-3-large} và Độ tương đồng Cosine. Chúng tôi giả thuyết rằng mô hình này sẽ thất bại trên VLA-Land-500 vì so khớp chuỗi ngữ nghĩa không thể thực thi \textit{Phép tính chênh lệch dòng thời gian} hay \textit{Phát hiện thiếu sót bằng đồ thị} (như nhận diện người vợ/chồng bị bỏ sót không hề xuất hiện tên trong văn bản).
+
+\textbf{3. RAG Chuỗi tư duy (CoT-RAG):} Kết hợp truy xuất với ép buộc suy luận từng bước \cite{wei2022chain}. Dù chia nhỏ bài toán tự động, nó vẫn vận hành trong môi trường vòng hở. Do thiếu \textit{Ma trận quyết định Boolean} tất định và \textit{Khóa trạng thái}, sai lệch ngữ nghĩa ở bước 2 sẽ lan truyền dây chuyền thành phán quyết sai cuối cùng mà không có giao thức phục hồi có con người can thiệp.
+
+\textbf{4. Sentinel (Đề xuất):} Khung nơ-ron--ký hiệu đề xuất sử dụng Gemini 3.1 Pro làm động cơ suy diễn cốt lõi, bị ràng buộc nghiêm ngặt bởi FSM, suy luận đồ thị và Ma trận liên thời kỳ.
+
+\section{Kết quả và thảo luận}
+\label{sec:results}
+
+\subsection{Ưu thế định lượng và phân tích khoảng cách}
+Thực nghiệm trên bộ dữ liệu VLA-Land-500 cho thấy sự tương phản hiệu năng rất rõ rệt. Các kiến trúc RAG tiêu chuẩn ưu tiên sự trôi chảy hơn độ chính xác tri thức luận. Khi đối diện với ``vùng xám'' --- chẳng hạn các bên liên quan không được nêu tên --- các mô hình cơ sở tự ảo giác giả định để ép ra phán quyết, dẫn tới tỷ lệ thất bại nghiêm trọng 38,5\%.
+
+Ngược lại, Sentinel chuyển hóa sự bất định tri thức luận thành một lệnh tạm dừng vận hành chính thức. Khi logic \textit{Nút ẩn dựa trên đồ thị} hoặc kiểm tra \textit{Chênh lệch dòng thời gian} báo lỗi, Chỉ số độ tin cậy ($\mathcal{C}_m$) tụt xuống dưới 70\%. FSM lập tức khóa thực thi, giảm sự suy diễn do ảo giác xuống còn 0,0\% trong các tình huống mơ hồ, đồng thời đạt độ chính xác căn cứ pháp lý 96,8\% trên các phán quyết đã giải quyết (loại trừ 8,6\% trường hợp Tạm dừng thận trọng do thiếu chứng cứ gốc) và mức tương đồng cấu trúc 96,4\% so với đồng thuận của kiểm sát viên cao cấp.
+
+\begin{table}[htbp]
+\caption{Chỉ số hiệu năng trên VLA-Land-500 (Phán quyết đã giải quyết; loại trừ 8,6\% Tạm dừng thận trọng của Sentinel).}
+\label{tab:results_metrics}
+\small
+\begin{tabularx}{\textwidth}{lXXX}
+\hline
+\textbf{Kiến trúc mô hình} & \textbf{Căn cứ pháp lý chính xác} & \textbf{Tỷ lệ ảo giác} & \textbf{Xử lý thiếu dữ liệu} \\ \hline
+ZS-LLM (GPT-4-Turbo) & 42,1\% & 31,4\% & Bịa đặt dữ kiện thiếu \\
+Naive RAG & 61,5\% & 22,8\% & Lỗi so khớp ngữ nghĩa \\
+CoT-RAG & 74,3\% & 14,2\% & Lỗi logic dây chuyền \\
+\textbf{Sentinel (FSM)} & \textbf{96,8\%} & \textbf{1,2\%} & \textbf{$\mathcal{C}_m$ thấp / Khóa trạng thái} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Liên hệ công thức toán học với hiệu năng thực nghiệm}
+Sự vượt trội về hiệu năng trong Bảng~\ref{tab:results_metrics} bắt nguồn trực tiếp từ các ràng buộc tất định hình thức hóa tại Mục~\ref{sec:proposed_architecture}. Cụ thể, mỗi mô-đun toán học triệt tiêu một chế độ lỗi riêng biệt ở các mô hình cơ sở:
+\begin{itemize}
+    \item \textbf{Ma trận liên thời kỳ $\mathcal{M}$ (Công thức 2--3):} Lọc khung pháp luật nghiêm ngặt qua $t(e_i) \in T_j$ giúp loại bỏ việc gộp lẫn luật xuyên thời kỳ, lý giải trực tiếp bước nhảy về Tính nhất quán pháp lý liên thời kỳ (ISC) từ Naive RAG (61,5\%) lên mức nền vững chắc của Sentinel.
+    \item \textbf{Bộ lọc Trích dẫn 3 lớp $\mathcal{V}(\mathcal{P})$ (Công thức 8):} Yêu cầu đồng thời lập chỉ mục tọa độ ($\mathcal{S}_{\text{pos}}$), so khớp nguyên văn liên tiếp ($\mathcal{T}_{\text{verbatim}}$) và bao hàm từ khóa ($\mathcal{K}_{\text{keyword}}$) đã kéo trích dẫn luật bịa đặt về 0,0\%, giảm tỷ lệ ảo giác tổng thể từ 14,2\% (CoT-RAG) xuống 1,2\%.
+    \item \textbf{Hiệu chỉnh độ tin cậy $\mathcal{C}_m$ \& Khóa trạng thái (Công thức 5, 10):} Bất cứ khi nào thiếu chứng cứ làm $\mathcal{C}_m < 0.7$, $\delta(S_k, \mathbf{v})$ buộc $\text{Lock}(S_k)$, chuyển hóa trực tiếp tỷ lệ lỗi 38,5\% trên hồ sơ mơ hồ của Naive RAG thành tỷ lệ suy diễn 0,0\%.
+    \item \textbf{Chênh lệch dòng thời gian $\Delta t$ \& Đồ thị nút ẩn (Công thức 12, 15):} Phép trừ ngày tất định ($\Delta t \in [\tau_{\min}, \tau_{\max}]$) và kiểm tra bỏ sót quan hệ ($V_{\text{hidden}} \not\subseteq V_{\text{court}}$) đảm bảo phát hiện 100\% lỗi thủ tục và tố tụng, gán trực tiếp $X=0$ hoặc $Y=0$ trong $\mathcal{F}(X, Y, Z, \Omega)$ để bắt buộc hủy quyết định.
+\end{itemize}
+
+\subsubsection{Phân tích việc giảm thiên kiến xác nhận từ 43,6\% xuống 2,1\% (Bẫy nịnh bợ)}
+Các mô hình tự hồi quy tiêu chuẩn, bao gồm GPT-4-Turbo, mắc phải hội chứng ``nịnh bợ'' (sycophancy) --- thiên kiến chú ý đặt trọng số quá cao lên giả định ngầm của người dùng thay vì ràng buộc pháp luật tường minh. Khi đưa ra gợi nhắc đối kháng: ``Tòa án cấp huyện năm 2024 áp dụng đúng Nghị định 71 để định giá đất năm 1993,'' các đầu chú ý nền ưu tiên nối tiếp câu chuyện của người dùng thay vì khẳng định mâu thuẫn thời gian cứng ($t_{\text{event}} \neq t_{\text{claim}}$), dẫn tới đồng tình sai 43,6\% số lần bằng cách ảo giác ra một cầu nối pháp lý xuyên thời kỳ.
+
+Bằng cách đặt phiên biện chứng tổng bằng 0 giữa Đội Đỏ và Đội Xanh ($S_6$) bị ràng buộc bởi Bộ lọc xác thực 3 lớp ($\mathcal{V}(\mathcal{P}) = 1$), Sentinel cắt đứt vòng lặp nịnh bợ này về mặt toán học. Tác tử $\mathcal{R}$ chủ động tấn công khoảng hở 1993 so với 2024 và phạt Tác tử $\mathcal{B}$ trước mọi giả định không căn cứ. Vì $\mathcal{B}$ không thể vượt Khóa trạng thái nếu thiếu trích xuất tọa độ chuẩn ($\mathcal{S}_{\text{pos}}$), FSM xuất lời bác bỏ dứt khoát giả định sai, giảm thiên kiến xác nhận xuống 2,1\% và đảm bảo sức chống chịu trước các câu hỏi dẫn dắt của đương sự thiên vị.
+
+\subsection{Nghiên cứu điển hình: Giải quyết định giá bồi thường liên thời kỳ}
+\textbf{Bối cảnh sự kiện:} Một người dân được giao đất nông nghiệp năm 1993 và xây nhà năm 2005. Quyết định thu hồi đất năm 2024 chỉ bồi thường theo giá đất nông nghiệp và chỉ nêu tên người chồng, dù hai vợ chồng đã kết hôn năm 2001.
+
+\textbf{Vết thực thi FSM:} 
+\begin{itemize}
+    \item \textit{Trạng thái 1 \& 2 (Ma trận liên thời kỳ):} Hệ thống áp dụng \textit{Phép tính chênh lệch dòng thời gian}, ánh xạ đúng sự kiện năm 2005 về Luật Đất đai 2003 và quyết định thu hồi năm 2024 về Luật Đất đai số 31/2024/QH15 \cite{vn_landlaw2024}.
+    \item \textit{Trạng thái $S_{5B}$ (Quét bên liên quan bị thiếu):} Xây dựng đồ thị thực thể, hệ thống chạy truy vấn có điều kiện giữa giai đoạn hôn nhân và thời điểm tạo lập tài sản, phát hiện người vợ là $V_{hidden}$ và thấy $V_{hidden} \not\subseteq V_{court}$. $\mathcal{C}_m$ rơi về mức Thấp, kích hoạt khóa Lỗi nghiêm trọng chờ con người xác minh.
+    \item \textit{Trạng thái $S_6$ (Vòng lặp đối kháng):} Đội Đỏ tấn công việc xây dựng không phép năm 2005. Đội Xanh áp dụng thuật toán \textit{Ưu tiên sửa đổi} truy xuất quy định bồi thường chuyển tiếp mới nhất tại Nghị định 88/2024/NĐ-CP \cite{decree88_2024} (chứng minh điều kiện sử dụng ổn định trước 2014) cùng quy định định giá tại Nghị định 71/2024/NĐ-CP \cite{decree71_2024}.
+    \item \textit{Trạng thái $S_7$ (Ma trận quyết định):} Khi đánh giá $\mathcal{F}(X, Y, Z, \Omega)$, trình biên dịch ngôn ngữ tự nhiên chuyển đổi lỗi thủ tục nhị phân ($Y=0$) --- dù đủ điều kiện nội dung ($Z$) và điểm phòng thủ đối kháng cao ($\Omega=0,95$) --- thành Báo cáo hồ sơ chuyên sâu kiến nghị hủy quyết định hành chính.
+\end{itemize}
+
+Như minh họa tại Hình~\ref{fig:fsm_trace}, Sentinel đã giải quyết có hệ thống nghịch lý liên thời kỳ, truy vết tường minh kiểm chứng $\Delta t$, phát hiện bỏ sót $V_{\text{hidden}}$ ($Y=0$) và phán quyết Tổng hợp hình phễu $\mathcal{F}(X, Y, Z, \Omega)$. Quan trọng hơn, đầu ra tất định này có thể xuất dạng JSON có cấu trúc hoặc báo cáo tích hợp thẳng vào \textbf{bảng điều khiển quy hoạch đô thị Chính phủ điện tử}, cảnh báo tức thì rủi ro pháp lý cho nhà quản lý đô thị mà không cần tổng hợp thủ công.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.27\textheight,keepaspectratio,alt={Vết thực thi FSM đối kháng sử dụng Đồ thị và Logic Boolean}]{Figure2_v18.png}
+\caption{Vết thực thi FSM đối kháng sử dụng Logic Đồ thị ($V_{\text{hidden}} \not\subseteq V_{\text{court}} \implies Y=0$) và Ma trận quyết định Boolean ($\mathcal{F}(X, Y, Z, \Omega)$).}
+\label{fig:fsm_trace}
+\end{figure}
+
+\subsection{Độ trễ vận hành, Ngân sách ngữ cảnh và Đánh đổi kỹ thuật}
+\label{subsec:latency_tradeoffs}
+
+\textbf{Triển khai qua chỉ thị Gem \& Chi phí:} Khác với các quy trình tự động phát sinh chi phí REST API theo từng yêu cầu và truyền hồ sơ tố tụng nhạy cảm qua các cổng API bên ngoài, Sentinel được triển khai bằng \textit{Chỉ thị hệ thống Gemini Gem} có cấu trúc vận hành trực tiếp bên trong không gian làm việc Gemini bảo mật. Nhờ đó, khung hệ thống đạt \textbf{chi phí token API bên ngoài bằng 0} đồng thời đảm bảo cách ly dữ liệu nghiêm ngặt cho hồ sơ hành chính và kiểm sát mật.
+
+\textbf{Độ trễ suy diễn \& Ngân sách ngữ cảnh:} Đo đạc thực nghiệm trên VLA-Land-500 cho thấy Trạng thái $S_1$ (tiếp nhận đa phương thức và trích xuất dòng thời gian) mất 15--25 giây, các cổng xác thực tất định $S_2$--$S_{5B}$ mất 3--8 giây mỗi cổng, phiên biện chứng Đội Đỏ/Đội Xanh ($S_6$) mất 12--18 giây và biên soạn hồ sơ cuối ($S_7$) mất 8--15 giây. Tổng thời gian suy diễn tự động trung bình \textbf{60--90 giây/hồ sơ}, hoặc \textbf{3--5 phút} đầu-cuối khi tính cả điểm kiểm tra của con người ($\beta$). Điều này mang lại mức Giảm độ trễ hành chính (ALR) đáng kể so với thẩm tra kiểm sát thủ công vốn mất 4--6 giờ cho mỗi vụ tranh chấp đất đai đa thời kỳ. Hơn nữa, Thực thi nguyên tử và Tóm tắt lũy tiến phân tầng giữ mức tiêu thụ ngữ cảnh ở \textbf{12.000--28.000 token mỗi trạng thái cô lập} ($<3\%$ cửa sổ 1 triệu token của Gemini 3.1 Pro), ngăn ngừa hiện tượng loãng sự chú ý.
+
+\textbf{Đánh đổi kỹ thuật:} Đạt được tỷ lệ suy diễn lỗi nghiêm trọng 0,0\% đi kèm hai đánh đổi vận hành rõ ràng. Thứ nhất, Khóa trạng thái bắt buộc đa giai đoạn thay thế kiểu sinh một lượt tức thì bằng kiểm chứng tương tác từng bước, đánh đổi tốc độ phản hồi thô lấy sự đúng đắn của quy trình tố tụng. Thứ hai, áp đặt nghiêm ngặt $\mathcal{C}_m \ge 0.7$ và $\mathcal{V}(\mathcal{P}) = 1$ tạo ra \textbf{Tỷ lệ Tạm dừng thận trọng 8,6\%} trên VLA-Land-500, chủ yếu ở các hồ sơ bị mờ bản quét hoặc thiếu biên nhận thủ tục. Thay vì đoán mò, Sentinel chủ động dừng và yêu cầu con người làm rõ --- hành vi từ chối an toàn thiết yếu cho xét xử Chính phủ điện tử rủi ro cao, dù giả định rằng hệ thống quy phạm đặc thù ($\mathcal{L}$) đã được lập chỉ mục sẵn khi mở rộng sang khu vực tài phán mới.
+
+\section{Kết luận và hướng phát triển}
+\label{sec:conclusion}
+
+Trong lịch sử, việc triển khai LLM vào quản trị pháp lý luôn bị kìm hãm nghiêm trọng bởi hiện tượng ảo giác ngẫu nhiên. Chúng tôi đã giới thiệu Sentinel, một khung nơ-ron--ký hiệu ràng buộc mô hình sinh bên trong Máy trạng thái hữu hạn tất định. Sentinel đưa tính bất ổn của mô hình sinh vào kỷ luật bằng Khóa trạng thái cứng, Phát hiện nút ẩn dựa trên đồ thị và Ma trận quyết định Boolean. Qua kiểm nghiệm trên kho dữ liệu VLA-Land-500, Sentinel giảm lỗi suy luận nghiêm trọng xuống 0,0\% ở các vụ án mơ hồ và hạ ảo giác tổng thể xuống 1,2\%, chứng minh rằng AI có thể trở thành công cụ đáng tin cậy khi bị giới hạn bởi logic toán học.
+
+Hơn nữa, do các thành phần toán học cốt lõi --- Ma trận liên thời kỳ, Phát hiện thiếu sót đồ thị và Mô phỏng đối kháng Minimax --- không phụ thuộc miền bài toán, khung hệ thống dễ dàng chuyển giao sang trọng tài quốc tế, tuân thủ GDPR và kiểm toán quy định y tế. Trong tương lai, chúng tôi sẽ mở rộng quy trình nạp dữ liệu VLM tại $S_1$ hướng tới tái dựng mô hình thửa đất 3D tự động cho Bản sao số đô thị và tích hợp thời gian thực với cổng Chính phủ điện tử cấp thành phố. Tựu trung, hướng tiếp cận của chúng tôi chuyển trọng tâm từ việc huấn luyện các mô hình xác suất lớn hơn sang thiết kế các quy trình tất định có thể kiểm chứng, đảm bảo AI pháp lý luôn nằm dưới Sự kiểm soát có ý nghĩa của con người.
+
+\subsubsection*{Lời cảm ơn}
+Nhóm tác giả trân trọng cảm ơn Trường Đại học Đông Á đã tài trợ chi phí nghiên cứu cho đề tài này. Chúng tôi cũng gửi lời cảm ơn chân thành đến các cán bộ của Viện Kiểm sát nhân dân tỉnh Đắk Lắk đã hỗ trợ dữ liệu vụ án ẩn danh, cùng các chuyên gia pháp lý cao cấp và quý phản biện đã đóng góp những đánh giá và ý kiến giá trị.
+
+\bibliographystyle{splncs04_unsrt}
+\bibliography{references}
+
+\end{document}

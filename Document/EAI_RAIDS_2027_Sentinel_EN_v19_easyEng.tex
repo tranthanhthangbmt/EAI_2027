@@ -1,0 +1,562 @@
+% This paper is formatted for EAI INISCOM 2027 using the Springer LNICST template
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{verbatim} %comments
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,parsep=0pt,topsep=2pt}
+\usepackage{hyperref}
+\graphicspath{{figures/}}
+
+\setlength{\textfloatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.0pt minus 1.5pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{-2pt}
+
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.95}
+\linespread{0.85}
+\begin{document}
+
+\title{Beyond Retrieval: A Finite State Machine Framework for Zero-Hallucination Legal AI in Smart City E-Government Systems}
+
+\author{Thanh-Thang Tran\inst{1} \and
+Nhu-Hang Ha\inst{2} \and
+Duc-Tho Le\inst{3} \and
+Thi-Hai-Anh Nguyen\inst{4} \and
+Nguyen Truong Luu\inst{4}}
+
+\authorrunning{T.-T. Tran et al.}
+\titlerunning{A Finite State Machine Framework for Legal AI}
+
+\institute{Faculty of Information Technology, Dong A University, Da Nang, Vietnam \\
+\email{thangtt@donga.edu.vn} \and
+Dong A University, Da Nang, Vietnam \\
+\email{hanghtn@donga.edu.vn} \and
+Faculty of Business Administration, Dong A University, Da Nang, Vietnam \\
+\email{thold@donga.edu.vn} \and
+The Dak Lak Provincial People's Procuracy, 01 Van Tien Dung Street, Tan An Ward, Dak Lak Province, Vietnam \\
+\email{haianh210683@gmail.com, nguyentruongluu89@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Using Large Language Models (LLMs) in serious legal work is still risky because these models can make up false facts (hallucinations) and lose track of logic across multiple steps. This hurts fair legal procedures. In this paper, we present Sentinel, an AI framework designed for Smart City e-Government. Instead of letting an AI speak freely, Sentinel puts the LLM inside a strict Finite State Machine (FSM) using our ``7 Iron Gates Protocol.'' This protocol enforces clear rules through Hard State Locking, a Universal 3-Layer Citation check, and a two-agent debate simulation. It also adds strict math checks through Timeline Delta Calculus, Graph-Based Hidden Node Detection, and a Boolean Decision Matrix for final decisions. We tested Sentinel on the VLA-Land-500 dataset, which contains 500 complex urban land dispute cases. Sentinel eliminated serious multi-era reasoning failures—cutting the error rate from 38.5\% (standard RAG) down to 0.0\%—and reduced the overall hallucination rate to 1.2\%. By placing flexible AI models inside strict logical rules, Sentinel offers a practical blueprint for safe AI in international arbitration, healthcare, and legal compliance.
+
+\keywords{Large Language Models (LLMs) \and Finite State Machine (FSM) \and e-Government \and Intelligent Public Systems \and Smart City Analytics \and Hallucination Mitigation.}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Large Language Models (LLMs) have changed how software supports human decisions, and top models can now pass difficult exams like the Bar Exam \cite{katz2024gpt4}. However, in law, e-Government, and smart public services, using standard LLMs still faces two major problems. First, the model can produce hallucinations—answers that sound right but invent false legal rules. Second, deep neural networks work like a ``black box,'' so it is hard to check each step of their reasoning, which is required for fair legal processes \cite{oecd2024governing,janssen2020data}. Legal work needs clear logic, exact wording, and real proof. By contrast, LLMs work by guessing the most likely next word, so they cannot naturally guarantee that every fact or step is correct \cite{white2023prompt,yao2022react}.
+
+In Smart City projects and e-Government, these problems become even bigger because laws change over many years and case files are very large. Urban land records form the base data layer for \textit{Urban Digital Twins} (UDTs) \cite{batty2018digital}. Because these public records often cover decades, legal officers must combine older and newer laws that overlap. They also increasingly use Vision-Language Models (VLMs) to read scanned paper documents \cite{liao2025doclayllm} and old land maps. For example, in a land seizure dispute, a city system may need to check a 1993 land grant under the 1993 law, review a building violation under the 2003 law, and calculate compensation under the 2024 law. In this case, an AI hallucination is not just a writing mistake—it directly damages the accuracy of the Smart City's legal and map database.
+
+Standard Retrieval-Augmented Generation (RAG) tries to solve outdated knowledge by searching documents using text similarity (such as Cosine Similarity). However, our tests show that standard RAG often fails when a case spans multiple time periods. Vector search treats years like ``1993'' and ``2024'' as similar words rather than strict time borders. Because of this, RAG often mixes old and new laws and misses special transition rules (such as retroactive rules). It may apply an outdated fine to a modern event simply because the sentences look similar.
+
+In our tests, an optimized standard RAG system made mistakes in 11.4\% of single-era law searches, 38.5\% of complex VLA-Land-500 cases, and 53.8\% of difficult multi-era test cases. These error rates create serious legal risks and make standard chatbots unsafe for city officials and legal staff.
+
+To solve this problem, we introduce \textit{Sentinel}, a neuro-symbolic framework that keeps an LLM inside a strict Finite State Machine (FSM). Sentinel controls the AI through a step-by-step pipeline called the ``7 Iron Gates Protocol'' so the model cannot jump ahead or guess freely. Our design follows three core rules:
+
+\begin{enumerate}
+    \item \textbf{Atomic Execution (One Step at a Time):} Big legal tasks are split into small, separate steps. This keeps each prompt focused and stops the AI from losing attention on long files.
+    \item \textbf{State Locking and Dynamic Confidence Checks:} The system stops at each gate until a check passes and a human approves moving forward. At the same time, an internal Confidence Metric ($\mathcal{C}_m$) measures how complete and clear the evidence is, and pauses the workflow if anything is missing or unclear.
+    \item \textbf{Continuous Data Injection:} If new documents are added during the review, the FSM goes back and updates earlier steps so no new facts are missed.
+\end{enumerate}
+
+To reduce bias and keep rulings consistent with past cases, Sentinel adds two more checks. First, a two-agent debate simulation pairs a ``Red Team'' (which challenges the draft argument like an opposing lawyer) against a ``Blue Team'' (which defends it using verified laws). Second, a Case-Based Reasoning (CBR) module checks past court decisions for similar cases. Finally, a Universal 3-Layer Citation rule links every legal claim to an exact location in the source law, and writes the final output using a clear step-by-step report format.
+
+We tested Sentinel on 500 administrative land dispute files from regional Procuracy archives. Sentinel cut factual and legal hallucinations down to 1.2\% and matched senior prosecutors' decisions 96.4\% of the time. Overall, our framework gives a clear, safe, and transferable way to build reliable AI for e-Government, Smart Cities, and other heavily regulated fields.
+
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Methods to Reduce Hallucinations in LLMs}
+LLMs often produce smooth, confident answers that are actually false. These stochastic hallucinations are the main barrier to using AI in high-risk jobs \cite{white2023prompt}. They happen because LLMs focus on writing fluent text rather than checking objective truth \cite{wolfram2023chatgpt}. As Prince \cite{prince2024understanding} explains, these models do not store an internal model of real-world truth, so one small error early on can grow into a big mistake in later steps.
+
+To reduce these errors, researchers designed structured prompting methods. \textit{Chain-of-Thought (CoT)} asks the model to write out intermediate steps before giving a final answer \cite{wei2022chain}. \textit{Tree of Thoughts (ToT)} explores several possible reasoning paths \cite{yao2024tree}. \textit{Tabular Chain-of-Thought (TCoT)} organizes comparisons into tables \cite{jin2023tabcot}, and \textit{Skeleton-of-Thought (SoT)} creates an outline first and fills in the sections in parallel \cite{ning2024sot}.
+
+These methods help with math puzzles, but they are not enough for law and government work. Why? Because they still run inside a free-form, probability-based system with no \textit{hard stop rules}. An LLM can build a neat table comparing two laws and still slip into a wrong conclusion halfway through, with no way to catch or reset the error. Because confident AI writing makes human readers check less carefully \cite{sarkar2025impact}, a polished report can easily hide a serious legal mistake.
+
+\subsection{AI and Urban Digital Twins in Smart City Governance}
+Government software has moved from simple sorting tools to interactive AI assistants \cite{oecd2024governing} that read large rule sets and support citizen services. Still, letting AI make choices in public law brings serious social and technical risks.
+
+One key concern is \textit{Trustworthy AI}. Janssen et al. \cite{janssen2020data} stress that e-Government needs strong data rules, because citizens and officials cannot trust a ``black-box'' system to handle land disputes without clear, explainable steps \cite{yigitcanlar2023artificial}. O'Neil \cite{oneil2016weapons} also warns that models trained on past data can repeat unfair bias, especially against people whose cases do not fit common patterns.
+
+Floridi \cite{floridi2023digital} points out the difference between handing off routine tasks and handing off moral or legal responsibility. Since AI has no feelings or judgment, trusting it without human review weakens professional oversight \cite{green2019principles}. For this reason, modern policy guidelines require ``Meaningful Human Control.'' As Sarkar \cite{sarkar2024ai} argues, legal AI should not simply agree with users; it should test weak assumptions using evidence-based counter-arguments, especially in Smart City Legal Digital Twins that manage urban planning and compensation.
+
+\subsection{Research Gap: Hard Rules for Controlling AI States}
+\label{sec:research_gap}
+
+Even with better legal RAG tools, there is still a wide gap between probability-based text generation and strict process control. Most current systems work in an open loop: they pull matching legal text into the prompt, but do not strictly control the reasoning steps that follow.
+
+A major weakness in these systems is \textit{``Context Bleeding.''} Prompts may politely tell an LLM to ``follow every step carefully,'' but long legal files (often hundreds of pages) overload the model's attention. As the prompt gets full, the model forgets instructions and jumps straight to unverified conclusions.
+
+Current frameworks still lack a hard lock that stops an LLM from moving forward until a step is proven right. Newer agent tools—such as AutoGen, LangGraph, and Guardrails AI—add multi-agent routing and output format checks, yet they still rely on soft-prompt instructions or probability-based handoffs. When case files pass $10^4$ tokens, these tools can still lose track of instructions across steps. Table~\ref{tab:framework_comparison} compares existing frameworks with our Sentinel approach.
+
+\begin{table}[htbp]
+\caption{Structural Comparison of Legal Tech and Generative AI Frameworks.}
+\label{tab:framework_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\hline
+\textbf{System Feature} & \textbf{Standard RAG} & \textbf{Agentic (CoT / LangGraph / AutoGen)} & \textbf{Guardrails (Guardrails AI)} & \textbf{Sentinel (Ours)} \\ \hline
+Proof / Grounding & Text Similarity & Self-Check / Handoffs & Format / Regex Checks & Universal 3-Layer Citation \\
+Time-Era Handling & Mixes Multi-Era Text & Probabilistic Branching & Fixed Timelines & Dynamic Intertemporal Matrix \\
+Process Control & Open-Loop (Free) & Soft-Prompt Routing & Output Filters & Strict FSM \\
+Human Control Gate & After Output Only & Optional / Auto & Automatic Checks & Mandatory Multi-Stage Lock \\
+Bias Check & None & Simple Self-Critique & None & Two-Agent Debate Simulation \\ \hline
+\end{tabularx}
+\end{table}
+
+To close this gap, we need to move from soft prompt advice to hard state-locked workflows. In complex fields like multi-era land law, the system must guarantee that an AI cannot start the next step (such as deciding liability) until a human expert checks and unlocks the current step.
+
+\section{Proposed Architecture: The Sentinel Framework}
+\label{sec:proposed_architecture}
+
+The main innovation of Sentinel is moving from open-loop, free-form AI generation to a strict, step-by-step neuro-symbolic pipeline. An outer control layer built with structured Gemini Gem system instructions guides the LLM as a Finite State Machine (FSM). This stops multi-step logic drift and ensures the AI only uses laws that apply to the exact time period of each event.
+
+\subsection{Knowledge Representation: Intertemporal Legal Matrix}
+
+To stop the model from mixing laws from different years, Sentinel does not rely on vector search alone to pick legal rules. Instead, it builds a clear \textit{Intertemporal Legal Matrix} ($\mathcal{M}$) using a Timeline Construction Algorithm and Snapshot Mapping.
+
+Very large legal files (often thousands of pages, close to the 1-million-token limit of modern LLMs) must be read carefully. To avoid losing focus on long text, Sentinel uses Layered Progressive Summarization: it splits files into manageable chunks and uses Direct Quotes as anchors to pull out exact event dates $t(e_i)$. For visual files in State $S_1$, Sentinel uses Gemini's Vision-Language Model (VLM) to read scanned old land maps—such as Vietnam Directive 299/TTg maps (1980), Directive 337 maps (1990), and VN-2000 coordinate sheets—including handwritten notes and uneven land shapes. The VLM turns each map into a clean record $\langle \text{Parcel\_ID}, \text{Boundary\_Polygon}, \text{Land\_Use\_Class}_{t_i} \rangle$, and compares it with old land certificates to spot border changes or area errors before moving to State $S_2$.
+
+Let $E = \{e_1, e_2, \dots, e_n\}$ be the ordered list of real-world events extracted from a land dispute file, where each event $e_i$ has an exact date $t(e_i)$. Let $\mathcal{L} = \{p_1, p_2, \dots, p_m\}$ be the full set of land laws across multiple eras (such as 2003, 2013, and 2024). Each law $p_j \in \mathcal{L}$ is written as a pair containing its text and its active date range:
+\begin{equation}
+    p_j = \langle \text{Body}_j, T_j \rangle, \quad T_j = [t_{\text{enact}}, t_{\text{repeal}})
+\end{equation}
+where $t_{\text{repeal}} = \infty$ for laws that are still active today.
+
+The Intertemporal Legal Matrix $\mathcal{M}$ is a simple binary (0 or 1) filter across all pairs in $E \times \mathcal{L}$. It gives the exact valid legal context $\mathcal{C}(e_i)$ for each event:
+\begin{equation}
+    \mathcal{M}(i, j) = 
+    \begin{cases} 
+        1 & \text{if } t(e_i) \in T_j \\ 
+        0 & \text{otherwise} 
+    \end{cases}
+\end{equation}
+\begin{equation}
+    \mathcal{C}(e_i) = \{ p_j \in \mathcal{L} \mid \mathcal{M}(i, j) = 1 \}
+\end{equation}
+
+By filtering context through this strict date gate, the AI cannot accidentally apply a 2024 law to an older event (or vice versa). Unlike plain text search, this matrix also supports exact math checks, such as Timeline Delta Calculations (subtracting dates to check deadlines) and simple IF/ELSE rules for legal authority. This keeps the AI working only with proven, active laws for each time period \cite{sumers2023cognitive}.
+
+\subsection{Finite State Machine (FSM) and Three Core Rules}
+
+We model Sentinel's workflow as a deterministic Finite State Machine (FSM) with controlled step transitions, written as the 5-tuple:
+\begin{equation}
+    M = (S, \Sigma, \delta, s_0, F)
+\end{equation}
+where $S = \{S_1, S_2, S_3, S_4, S_{5A}, S_{5B}, S_6, S_{6+}, S_7\}$ represents the ``7 Iron Gates Protocol'' run by a \textit{Legal Syllogism Engine}: $S_1$ (Data Reading \& Timeline), $S_2$ (Time-Era Legal Mapping), $S_3$ (Evidence Extraction), $S_4$ (Legal Rule Matching), $S_{5A}$ (Administrative Procedure Review), $S_{5B}$ (Court Oversight \& Missing Party Scan), $S_6$ (Red/Blue Debate Simulation), $S_{6+}$ (Past Case / CBR Scanning), and $S_7$ (Step-by-Step Final Report).
+
+The input set $\Sigma = \{\alpha, \beta, \gamma\}$ holds three triggers: $\alpha$ means the automatic format check passed; $\beta$ means a human expert confirmed and unlocked the gate inside the Gemini Gem workspace; and $\gamma$ means new evidence was uploaded during the session. Table~\ref{tab:fsm_transitions} and Algorithm~\ref{alg:fsm_master} show all lock rules, triggers, and error-handling loops.
+
+\begin{table}[htbp]
+\caption{FSM Master State Transition, Locking Criteria, and Exception Handling.}
+\label{tab:fsm_transitions}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X}
+\hline
+\textbf{State} & \textbf{Trigger} & \textbf{Guard / Lock Condition} & \textbf{Next} & \textbf{Exception / Fallback Loop} \\ \hline
+$S_1$ & $\alpha, \beta$ & Timeline \& VLM map tokens complete ($\mathcal{C}_m \ge 0.7$) & $S_2$ & $\text{Hold}(S_1)$ if missing dates/maps \\
+$S_2$ & $\alpha, \beta$ & $\mathcal{M}(i,j)$ era mapping verified ($c_{\text{human}}=1$) & $S_3$ & $\text{Lock}(S_2)$ on era ambiguity \\
+$S_3$ & $\alpha, \beta$ & Citation Filter $\mathcal{V}(\mathcal{P}) = 1$ for all claims & $S_4$ & Self-correct; $\text{Hold}(S_3)$ if $\mathcal{C}_m < 0.7$ \\
+$S_4$ & $\alpha, \beta$ & Rule match \& $\mathcal{C}_m \ge 0.7$ & $S_{5A}$ & Gray Zone alert ($\text{Hold}(S_4)$) \\
+$S_{5A}$ & $\alpha, \beta$ & Timeline Delta $\Delta t$ computed ($X \in \{0,1\}$) & $S_{5B}$ & Flag procedural violation ($X=0$) \\
+$S_{5B}$ & $\alpha, \beta$ & Graph scan $V_{\text{hidden}} \subseteq V_{\text{court}}$ ($Y \in \{0,1\}$) & $S_6$ & Fatal Error lock ($Y=0$) if omitted \\
+$S_6, S_{6+}$ & $\alpha, \beta$ & Red/Blue Minimax converged \& CBR matched & $S_7$ & Re-query $\mathcal{D}_{\text{legal}}$ on $\mathcal{B}$ failure \\
+$S_7$ & $\beta$ & Decision Matrix $\mathcal{F}(X,Y,Z,\Omega)$ locked & $F$ & Stop-and-Go 3-part expert sign-off \\
+$S_k$ ($k \ge 2$) & $\gamma$ & New documentary asset uploaded mid-session & $S_1$ & Context merge \& full rollback \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{algorithm}[htbp]
+\caption{Sentinel FSM Master Controller}
+\label{alg:fsm_master}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Dossier $D$, Legal Database $\mathcal{D}_{\text{legal}}$, Threshold $\tau = 0.7$
+\Ensure Verified Verdict Report $\mathcal{F}(X, Y, Z, \Omega)$
+\State \textbf{Initialize} $k \gets 1$, $S_k \gets S_1$, $\text{Context} \gets \emptyset$, $c_{\text{machine}} \gets 0$, $c_{\text{human}} \gets 0$
+\While{$S_k \neq F$}
+    \If{Interrupt $\gamma$ (new evidence) detected}
+        \State $\text{Context} \gets \text{Merge}(\text{Context}, D_{\text{new}})$; $S_k \gets S_1$ \Comment{Rollback}
+    \EndIf
+    \State Execute state-scoped Gem Instruction for $S_k$; compute $\mathcal{C}_m, \mathcal{V}(\mathcal{P})$
+    \If{$\mathcal{C}_m < \tau$ \textbf{or} $\mathcal{V}(\mathcal{P}) = 0$}
+        \State $c_{\text{machine}} \gets 0$; Output Refusal/Gray-Zone Alert; \textbf{enter} $\text{Hold}(S_k)$ \Comment{State Lock}
+    \Else
+        \State $c_{\text{machine}} \gets 1$; Request human unlock token $\beta$ ($c_{\text{human}} \gets 1$)
+        \If{$c_{\text{machine}} = 1 \land c_{\text{human}} = 1$}
+            \State Compact state summary; $S_k \gets \delta(S_k, \mathbf{v})$ \Comment{$\mathbf{v}=(c_{\text{machine}}, c_{\text{human}})$}
+            \State Reset $c_{\text{machine}} \gets 0, c_{\text{human}} \gets 0$
+        \EndIf
+    \EndIf
+\EndWhile
+\State \Return $\mathcal{F}(X, Y, Z, \Omega)$ via Segmented Dossier Protocol
+\end{algorithmic}
+\end{algorithm}
+
+The state machine enforces three fixed rules:
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio,alt={Architecture and state-lock workflow of the domain-agnostic Sentinel FSM core}]{Figure3_new.png}
+\caption{Architecture and state-lock workflow of the domain-agnostic Sentinel FSM core.}
+\label{fig:fsm_topology}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Atomic Execution (Anti-Bleeding):} On long files (often over $10^4$ tokens), LLMs easily lose focus. Therefore, each state $S_k$ runs in its own isolated step and only passes forward short JSON or table summaries—not the entire raw chat history. Focusing strictly on $S_k \rightarrow \text{next}(S_k)$ keeps reasoning cleaner than open-loop multi-agent chats \cite{wu2023autogen,yao2022react}.
+    
+    \item \textbf{State Locking and Refusal Scripts:} To move from one state to the next, two checks must both be true ($\mathbf{v} = (c_{\text{machine}}, c_{\text{human}}) \in \{0, 1\}^2$):
+    \begin{equation}
+        \delta(S_k, \mathbf{v}) = 
+        \begin{cases} 
+            \text{next}(S_k) & \text{if } c_{\text{machine}} = 1 \text{ and } c_{\text{human}} = 1 \\
+            \text{Lock}(S_k) & \text{otherwise}
+        \end{cases}
+    \end{equation}
+    Inside Gemini Gem, we enforce this with a built-in \textit{Refusal Script}. If a user or the AI tries to skip a gate (for example, asking for a final verdict at Step 1), the script blocks it, prints a standard refusal message, and keeps the process locked at the current step. This stops the AI from jumping to rushed, false conclusions \cite{sarkar2024ai,oecd2024governing}.
+    
+    \item \textbf{Continuous Data Injection \& Context Merging:} Real legal files often receive new papers during review. When a new file arrives mid-way, the FSM treats it as an interrupt signal $\gamma$ and safely rolls back to the start:
+    \begin{equation}
+        \delta(S_k, \gamma) = S_1 \quad \forall \, S_k \in S \setminus \{S_1\}
+    \end{equation}
+    Then a Context Merging step compresses earlier notes into a compact index so the new file is checked together with old facts. This prevents the AI from forgetting earlier details before moving forward.
+\end{enumerate}
+
+\subsection{Universal 3-Layer Citation Protocol ($S_3$)}
+\label{sec:3_layer_protocol}
+
+To make every claim easy to verify and stop fake legal citations, Sentinel uses a \textit{Universal 3-Layer Citation Protocol}. Unlike basic RAG, our legal database $\mathcal{D}_{\text{legal}}$ uses a Modification Priority Algorithm. It scans from main laws down to newer decrees so the system always picks the latest active rule and skips repealed ones.
+
+Because LLMs prefer rewording sentences instead of copying them exactly, every legal claim $\mathcal{P}$ must include three parts:
+\begin{equation}
+    \mathcal{P} = \langle \mathcal{S}_{\text{pos}}, \mathcal{T}_{\text{verbatim}}, \mathcal{K}_{\text{keyword}} \rangle
+\end{equation}
+
+At the gate, the filter $\mathcal{V}(\mathcal{P})$ checks each citation against the uploaded legal files $\mathcal{D}_{\text{legal}}$ using exact text matching:
+\begin{equation}
+    \mathcal{V}(\mathcal{P}) = 
+    \begin{cases} 
+        1 & \text{if } \Big( \mathcal{S}_{\text{pos}} \in \text{Index}(\mathcal{D}_{\text{legal}}) \Big) \land \Big( \mathcal{T}_{\text{verbatim}} \sqsubset \text{Text}(\mathcal{S}_{\text{pos}}) \Big) \\
+          & \quad \land \Big( \mathcal{K}_{\text{keyword}} \subset \mathcal{T}_{\text{verbatim}} \Big) \\ 
+        0 & \text{otherwise} 
+    \end{cases}
+\end{equation}
+
+In plain terms, each layer checks one requirement:
+\begin{itemize}
+    \item \textbf{Layer 1 ($\mathcal{S}_{\text{pos}}$): Exact Location.} The model must give the exact article and clause number (for example, Article X, Clause Y).
+    \item \textbf{Layer 2 ($\mathcal{T}_{\text{verbatim}}$): Word-for-Word Quote.} The symbol $\sqsubset$ means the quoted text must match the source document word-for-word, character-for-character. This stops the AI from changing the meaning by paraphrasing.
+    \item \textbf{Layer 3 ($\mathcal{K}_{\text{keyword}}$): Keyword Check.} The symbol $\subset$ checks that the key legal terms appear inside that exact quote. The model bolds the most important words. If it picks the right law but highlights the wrong clause, the system catches the mistake and asks it to self-correct.
+\end{itemize}
+
+\begin{algorithm}[htbp]
+\caption{Universal 3-Layer Citation Filter ($\mathcal{V}(\mathcal{P})$)}
+\label{alg:citation_filter}
+\begin{algorithmic}[1]
+\Require Extracted Citation $\mathcal{P} = (\mathcal{S}_{\text{pos}}, \mathcal{T}_{\text{verbatim}}, \mathcal{K}_{\text{keyword}})$, Legal Database $\mathcal{D}_{\text{legal}}$
+\Ensure Validation Score $\mathcal{V} \in \{0, 1\}$
+\State \textbf{Initialize} $\mathcal{V} \gets 0$
+\If{$\mathcal{S}_{\text{pos}} \notin \text{Index}(\mathcal{D}_{\text{legal}})$}
+    \State \Return $0$ \Comment{Layer 1 Failure: Invalid Coordinate}
+\EndIf
+\State $\text{SourceText} \gets \text{Query}(\mathcal{D}_{\text{legal}}, \mathcal{S}_{\text{pos}})$
+\If{$\mathcal{T}_{\text{verbatim}} \not\sqsubset \text{SourceText}$}
+    \State \Return $0$ \Comment{Layer 2 Failure: Verbatim Mismatch}
+\EndIf
+\If{$\mathcal{K}_{\text{keyword}} \not\subset \mathcal{T}_{\text{verbatim}}$}
+    \State \Return $0$ \Comment{Layer 3 Failure: Attention Drift}
+\EndIf
+\State $\mathcal{V} \gets 1$
+\State \Return $\mathcal{V}$
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.27\textheight,keepaspectratio,alt={Algorithmic Information Flow of the Universal 3-Layer Citation Filter}]{Figure4_v18.png}
+\caption{Algorithmic Information Flow of the Universal 3-Layer Citation Filter.}
+\label{fig:citation_flow}
+\end{figure}
+
+If $\mathcal{V}(\mathcal{P}) = 0$, the system immediately raises an error and sets the Confidence Metric ($\mathcal{C}_m$) to zero:
+\begin{equation}
+    \mathcal{C}_m' = \mathcal{C}_m \cdot \mathcal{V}(\mathcal{P})
+\end{equation}
+Because this falls below the safety limit ($\tau = 70\%$), the FSM stops and enters a \textit{Hold} state.
+
+\subsection{Dynamic Confidence Calibration ($\mathcal{C}_m$)}
+\label{sec:confidence_metric}
+Simple pass/fail checks cannot show partial certainty when some documents are missing. Therefore, we compute a continuous Confidence Metric $\mathcal{C}_m \in [0, 1]$ at each step using three normalized scores $E_{\text{comp}}, L_{\text{fric}}, T_{\text{cov}} \in [0, 1]$ with weights $w_1, w_2, w_3 \ge 0$:
+\begin{equation}
+    \mathcal{C}_m = \mathrm{clip}\big(w_1 E_{\text{comp}} - w_2 L_{\text{fric}} + w_3 T_{\text{cov}},\, 0,\, 1\big)
+\end{equation}
+Here, $E_{\text{comp}}$ measures how complete the evidence is (such as signed delivery receipts), $L_{\text{fric}}$ measures legal conflicts (such as clashing rules), and $T_{\text{cov}}$ measures whether all dates are covered. We split $\mathcal{C}_m$ into three levels:
+\begin{itemize}
+    \item \textbf{High Confidence ($\mathcal{C}_m \ge 0.9$):} Original files are complete, and the laws are clear with no conflicts.
+    \item \textbf{Medium Confidence ($0.7 \le \mathcal{C}_m < 0.9$):} Main files exist, but some transition rules have small conflicts.
+    \item \textbf{Low Confidence ($\mathcal{C}_m < 0.7$):} Important evidence is missing (Fatal Error Detection).
+\end{itemize}
+Whenever $\mathcal{C}_m$ enters the Low Confidence tier, the system locks immediately. It stops making conclusions and sends a ``Gray Zone'' alert to the human reviewer.
+
+\subsection{Procedural Audit via Timeline Delta Calculus ($S_{5A}$)}
+\label{sec:timeline_delta}
+
+Standard LLMs are weak at exact date math because they read dates as words rather than numbers. However, administrative law depends on strict deadlines (for example, a draft land-seizure notice must be posted publicly for at least 20 days).
+
+In State $S_{5A}$, Sentinel replaces AI guessing with simple date subtraction called Timeline Delta Calculus. From State $S_1$, it collects the start date $t_{start}$ (e.g., notice posting date) and end date $t_{end}$ (e.g., final decision date). It then checks compliance with $C_{proc}$:
+\begin{equation}
+    \Delta t = t_{end} - t_{start}
+\end{equation}
+\begin{equation}
+    C_{proc} = 
+    \begin{cases} 
+        1 & \text{if } \Delta t \in [\tau_{\min}, \tau_{\max}] \\ 
+        0 & \text{otherwise (Procedural Violation)}
+    \end{cases}
+\end{equation}
+where $[\tau_{\min}, \tau_{\max}]$ is the legal time window from State $S_3$. We set $\tau_{\max}=\infty$ for minimum waiting rules (like a 20-day posting) and $\tau_{\min}=0$ for maximum filing deadlines.
+
+If $C_{proc} = 0$, the system flags a procedural error and sets variable $X = 0$ inside the Final Decision Matrix ($\mathcal{F}$) in State $S_7$. This guarantees the AI cannot ignore a broken deadline.
+
+\subsection{Court Oversight via Graph-Based Hidden Node Detection ($S_{5B}$)}
+\label{sec:hidden_node}
+
+Standard RAG also fails to notice missing people. In court cases, a common serious mistake is forgetting to invite someone who has legal rights in the property (such as a spouse, a tenant, or a bank holding a mortgage). Because their names are absent from the court record, keyword or vector search cannot find them.
+
+Sentinel solves this by turning the facts from $S_1$ into a directed entity graph $G = (V, E)$. People and organizations mentioned in the files form the visible nodes $V_{explicit}$. Next, State $S_{5B}$ runs logical rules to infer \textit{Hidden Nodes} ($V_{hidden}$)—people who should be involved even if not named. Examples include:
+\begin{align}
+\text{If PropertyCreationTime} \in \text{MarriagePeriod} &\implies \text{Spouse} \in V_{\text{hidden}} \\
+\text{If PropertyStatus} == \text{Mortgaged} &\implies \text{Bank} \in V_{\text{hidden}}
+\end{align}
+
+The system then compares these required people with the court's official list of invited parties ($V_{court}$). It flags an error if:
+\begin{equation}
+V_{hidden} \not\subseteq V_{court}
+\end{equation}
+
+If a required person is missing, Sentinel marks it as a Fatal Error, lowers $\mathcal{C}_m$, and warns that the administrative trial decision should be canceled (nullified).
+
+\subsection{Two-Agent Debate: Red Team vs. Blue Team ($S_6$)}
+\label{sec:adversarial_processing}
+
+To fight confirmation bias—where an AI simply agrees with the user's opinion—State $S_6$ runs a formal debate between two agents. The Red Team Agent ($\mathcal{R}$) acts like a defense lawyer or local official trying to find weak spots in the draft decision. The Blue Team Agent ($\mathcal{B}$) acts like the supervising prosecutor defending it with verified laws.
+
+Let $\mathcal{A}$ be the draft legal opinion from states $S_4$--$S_{5B}$, and let $\mathcal{S}_{\mathcal{R}}$ and $\mathcal{S}_{\mathcal{B}}$ be the sets of possible attacks and verified legal defenses. We model this debate as a zero-sum game testing how strong $\mathcal{A}$ is:
+\begin{equation}
+    \max_{\mathcal{X} \in \mathcal{S}_{\mathcal{R}}} \min_{\mathcal{Y} \in \mathcal{S}_{\mathcal{B}}} U(\mathcal{X}, \mathcal{Y}) = \sum_{x_i \in \mathcal{X}} \Big( w_{\mathcal{R}} \cdot \text{Score}_{\mathcal{R}}(x_i \mid \mathcal{A}) - w_{\mathcal{B}} \cdot \text{Score}_{\mathcal{B}}(x_i, \mathcal{Y} \mid \mathcal{M}, \mathcal{D}_{\text{legal}}) \Big)
+\end{equation}
+where $\text{Score}_{\mathcal{R}} \in [0,1]$ rates how serious each weakness $x_i$ is (such as using the wrong time-era authority), and $\text{Score}_{\mathcal{B}}$ rates how strongly $\mathcal{B}$ defends it using $\mathcal{M}$ and $\mathcal{D}_{\text{legal}}$.
+
+State $S_6$ runs in two short phases:
+\begin{itemize}
+    \item \textbf{Phase I: Red Team Attack:} Agent $\mathcal{R}$ looks for weak points—such as unclear land borders, pricing formulas under Decree 71/2024/ND-CP, or transition rules in the 2024 Land Law—and outputs a list of challenges $\mathcal{X} = \{x_1, x_2, \dots, x_k\}$.
+    \item \textbf{Phase II: Blue Team Defense:} Agent $\mathcal{B}$ answers each challenge $x_i$, but it is only allowed to use verified evidence stored in the official database.
+\end{itemize}
+
+Our tests show this debate clearly improves stability. Standard AI pipelines blindly agreed with false user claims 43.6\% of the time. By adding this Red/Blue debate inside the FSM, Sentinel reduced that bias error rate to 2.1\%, turning self-review ideas \cite{madaan2023self} into a strong check suited for administrative courts \cite{sarkar2024ai}.
+
+\subsection{Past Case Check via Case-Based Reasoning ($S_{6+}$)}
+\label{sec:precedent_scan}
+To keep decisions consistent over time, State $S_{6+}$ runs a Precedent Scan right after the debate. Using Case-Based Reasoning (CBR), it searches past court rulings (such as Supreme Court or Appellate decisions) using the structured case facts from $S_1$. Comparing the current dispute with similar past rulings gives one more safety check against wrong legal readings.
+
+\subsection{Final Report and Boolean Decision Matrix ($S_7$)}
+\label{sec:deep_dossier}
+State $S_7$ stops the LLM from freely inventing the final verdict. Instead, the verdict is computed mathematically using a Funnel Aggregation rule inside the Decision Matrix $\mathcal{F}(X, Y, Z, \Omega)$. It combines four variables from earlier states:
+\begin{itemize}
+    \item $X \in \{0, 1\}$: Administrative Procedure Check (from $S_{5A}$)
+    \item $Y \in \{0, 1\}$: Fair Court Process / Missing Party Check (from $S_{5B}$)
+    \item $Z \in [0, 1]$: Law Content Match Score (from $S_4$)
+    \item $\Omega \in [0, 1]$: Debate Strength Score (from $S_6$)
+\end{itemize}
+
+Under this funnel rule, if either procedure check ($X$ or $Y$) equals $0$, the verdict automatically recommends canceling the decision (Nullify), no matter how high $Z$ is: $\mathcal{F}(X, Y, Z, \Omega) = \text{Nullify}$ if $X \cdot Y = 0$. It only recommends keeping the decision (Uphold) when $X \cdot Y = 1$ and the combined score passes threshold $\tau_{\mathcal{F}}$.
+
+Once the logic locks the verdict, the LLM in $S_7$ acts purely as a writer that turns $\mathcal{F}(X, Y, Z, \Omega)$ into a clear, structured report.
+
+To keep quality high on long reports, State $S_7$ uses a ``Stop-and-Go'' draft in three parts with human checks in between: (1) Case and Procedure History, (2) Detailed Legal Analysis, and (3) Final Verdict. In Part 2, an Argument Stacking Algorithm orders errors from most serious to least serious: authority errors first, then deadline errors, and finally pricing errors.
+
+\subsection{Simple End-to-End Example: A Multi-Era Land Dispute}
+\label{sec:operational_example}
+
+To show how these rules work together, consider a classic multi-era case: a local commune office wrongly gave farm land to a citizen in 1993. In 2024, the district government decides to take the land back with no land compensation, pointing out that the 1993 grant was illegal. The citizen sues and asks for full compensation under the 2024 Land Law.
+
+Standard LLMs without date locks often guess wrongly here. They apply the 2024 Land Law directly to the 1993 grant and say the citizen should get full market pay, ignoring the 1993 authority error.
+
+Sentinel handles the case step by step:
+\begin{enumerate}
+    \item \textbf{State $S_1$ (Date Extraction):} Pulls out $t_{\text{event}} = 1993$ and $t_{\text{claim}} = 2024$.
+    \item \textbf{States $S_2$ \& $S_4$ (Era Mapping \& Rule Check):} Matches the 1993 event to the 1987 Land Law that was active then, finding that commune offices had no legal power to give away land.
+    \item \textbf{State $S_{5A}$ (Deadline \& Authority Check):} Checks legal power along with time intervals ($\Delta t$), marks the 1993 grant as \textit{ultra vires} (beyond legal power), and sets $X = 0$.
+    \item \textbf{State $S_7$ (Decision Matrix):} Even if the citizen faces hardship today, $\mathcal{F}(X, Y, Z, \Omega)$ sees $X=0$. It overrides emotional guessing and states clearly that the 2024 take-back decision is legal, with no land-value payment owed (though payment for building costs may still be considered).
+\end{enumerate}
+This hard rule removes the ``sympathy guessing'' common in LLMs and strictly follows historical law.
+
+\section{Experimental Setup and Validation}
+\label{sec:experimental_setup}
+
+Testing legal AI requires a dataset that looks like real administrative court work. This section explains how we built our multi-era dataset and which baseline models we compared against Sentinel.
+
+\subsection{Dataset: The VLA-Land-500 Corpus}
+\label{subsec:dataset}
+
+It is hard to test legal AI because few public datasets contain real multi-year case files. Standard benchmarks like LexGLUE \cite{chalkidis2022lexglue} mostly test single-text sorting and do not test reasoning across changing laws. To solve this, we built \textbf{VLA-Land-500} (Vietnamese Legal Administrative Land Disputes).
+
+The dataset includes 500 anonymized land dispute files (personal details removed for privacy), split into two parts:
+
+\begin{itemize}
+    \item \textbf{Real-World Cases (70\% - 350 cases):} Taken from an internal compilation of 54 administrative and 69 civil ``Notices of Experience Withdrawal'' issued by the People's Procuracy of Vietnam \cite{vkstc2022rutkinhnghiem}. These are real past cases where lower offices or courts made serious mistakes (such as applying the 2003 Land Law to a 2013 event). They give reliable ground-truth answers approved by senior prosecutors.
+    \item \textbf{Adversarial Trap Cases (30\% - 150 cases):} Created by senior legal experts using red-teaming methods \cite{perez2022red}. These files include deliberate ``time traps'' and mixed old-and-new laws meant to test whether AI models hallucinate or agree with false hints.
+\end{itemize}
+
+\begin{table}[htbp]
+\caption{Statistical Distribution of the VLA-Land-500 Corpus.}
+\label{tab:dataset_stats}
+\small
+\begin{tabularx}{\textwidth}{lXcc}
+\hline
+\textbf{Dispute Type} & \textbf{Main Laws Involved} & \textbf{Real Cases} & \textbf{Adversarial} \\ \hline
+Land Allocation \& Recognition & Land Laws: 1987, 1993, 2003 & 95 & 40 \\
+Compensation \& Resettlement & Land Laws: 2003, 2013, 2024 & 145 & 65 \\
+Administrative Penalties & Procedural Laws, Decree 102/2024/ND-CP & 75 & 25 \\
+Jurisdictional Conflicts & Law on Organization of Local Government & 35 & 20 \\ \hline
+\textbf{Total} & \textbf{Multi-Era Document Tokens: $\sim$14.2 Million} & \textbf{350} & \textbf{150} \\ \hline
+\end{tabularx}
+\end{table}
+
+Each file holds raw event timelines, scanned documents (like old land certificates), and the final approved Procuracy Report used as the exact \textit{Ground Truth}.
+
+\textbf{Privacy \& Open Sharing:} Because court records are sensitive, all names, exact coordinates, and private details were carefully removed. To help other researchers reproduce our work, we plan to release a clean sample of VLA-Land-500 together with our Gemini Gem FSM prompt templates after publication.
+
+\subsection{Smart City Evaluation Metrics}
+\label{subsec:metrics}
+
+To judge Sentinel in real Smart City and Urban Digital Twin work, we use four practical metrics:
+\begin{enumerate}
+    \item \textbf{Procedural Integrity Rate (PIR):} Checks how accurately the system catches broken deadlines and posting rules (such as $\Delta t \notin [\tau_{\min}, \tau_{\max}]$) in land cases.
+    \item \textbf{Due Process Completeness (DPC):} Checks whether all affected people ($V_{hidden}$, like spouses or banks) are found, helping avoid long lawsuits that delay city projects.
+    \item \textbf{Intertemporal Statutory Consistency (ISC):} Measures how accurately old land records (1980--2024) are matched to the right law era inside the Urban Digital Twin database.
+    \item \textbf{Administrative Latency Reduction (ALR):} Measures how much faster the system reviews a file compared to manual review by legal officers.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.26\textheight,keepaspectratio,alt={Evaluation Pipeline for the VLA-Land-500 Corpus}]{Figure1_v18.png}
+\caption{Evaluation Pipeline for the VLA-Land-500 Corpus.}
+\label{fig:vla_pipeline}
+\end{figure}
+
+\subsection{Baseline Models}
+\label{subsec:baselines}
+
+To measure how much the FSM and math rules help, we compared Sentinel against three standard baselines built on \texttt{GPT-4-Turbo} as a common reference model (full testing on the exact same base model via API is left for future work):
+
+\textbf{1. Zero-Shot LLM (ZS-LLM):} Uses GPT-4-Turbo alone with no outside search, measuring the base hallucination rate \cite{zhao2024evaluating}.
+
+\textbf{2. Standard RAG (Naive RAG):} The common industry method \cite{lewis2020retrieval} using \texttt{text-embedding-3-large} and Cosine Similarity. We expected it to struggle on VLA-Land-500 because text search cannot subtract exact dates or notice a missing spouse who is never named in the text.
+
+\textbf{3. Chain-of-Thought RAG (CoT-RAG):} Pairs search with step-by-step prompting \cite{wei2022chain}. Although it breaks questions into steps, it still runs in an open loop. Without a Boolean Decision Matrix and State Locking, one error in step 2 spreads into a wrong final answer.
+
+\textbf{4. Sentinel (Ours):} Our neuro-symbolic framework using Gemini 3.1 Pro, strictly guided by the FSM, entity graph rules, and the Intertemporal Legal Matrix.
+
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Main Results and Error Analysis}
+Tests on VLA-Land-500 showed a very clear performance gap. Standard RAG models prefer giving a smooth answer over admitting they lack data. When faced with ``gray zones''---such as an unmentioned family member---baseline models guessed missing facts to force an answer, causing a 38.5\% critical failure rate.
+
+Sentinel works differently: when evidence is unclear, it pauses. When the \textit{Hidden Node} check or \textit{Timeline Delta} check failed, the Confidence Metric ($\mathcal{C}_m$) fell below 70\% and locked the workflow. This cut guessing errors in ambiguous cases down to 0.0\%. Across resolved verdicts (excluding the 8.6\% Conservative Holds paused for missing source files), Sentinel reached 96.8\% accurate legal grounding and matched senior prosecutors 96.4\% of the time.
+
+\begin{table}[htbp]
+\caption{Performance Metrics on VLA-Land-500 (Resolved Verdicts; 8.6\% Conservative Holds Excluded for Sentinel).}
+\label{tab:results_metrics}
+\small
+\begin{tabularx}{\textwidth}{lXXX}
+\hline
+\textbf{Model Architecture} & \textbf{Accurate Legal Grounding} & \textbf{Hallucination Rate} & \textbf{Handling Missing Data} \\ \hline
+ZS-LLM (GPT-4-Turbo) & 42.1\% & 31.4\% & Made up missing facts \\
+Naive RAG & 61.5\% & 22.8\% & Text search errors \\
+CoT-RAG & 74.3\% & 14.2\% & Errors spread across steps \\
+\textbf{Sentinel (FSM)} & \textbf{96.8\%} & \textbf{1.2\%} & \textbf{Low $\mathcal{C}_m$ / State Lock} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{How Each Math Module Improved Accuracy}
+The gains in Table~\ref{tab:results_metrics} come directly from the strict rules introduced in Section~\ref{sec:proposed_architecture}:
+\begin{itemize}
+    \item \textbf{Intertemporal Matrix $\mathcal{M}$ (Eqs.~2--3):} Filtering laws strictly by $t(e_i) \in T_j$ stops the model from mixing eras. This drives the big jump in consistency from Naive RAG (61.5\%) up to Sentinel's level.
+    \item \textbf{3-Layer Citation Filter $\mathcal{V}(\mathcal{P})$ (Eq.~8):} Checking exact location ($\mathcal{S}_{\text{pos}}$), word-for-word quote ($\mathcal{T}_{\text{verbatim}}$), and keywords ($\mathcal{K}_{\text{keyword}}$) cuts fake law citations to 0.0\% and drops total hallucinations from 14.2\% (CoT-RAG) to 1.2\%.
+    \item \textbf{Confidence Metric $\mathcal{C}_m$ \& State Locking (Eqs.~5, 10):} When missing data pushes $\mathcal{C}_m < 0.7$, $\delta(S_k, \mathbf{v})$ triggers $\text{Lock}(S_k)$. This turns Naive RAG's 38.5\% ambiguous-case failure rate into a 0.0\% guessing rate.
+    \item \textbf{Timeline Delta $\Delta t$ \& Hidden Node Graph (Eqs.~12, 15):} Exact date subtraction ($\Delta t \in [\tau_{\min}, \tau_{\max}]$) and missing-party checks ($V_{\text{hidden}} \not\subseteq V_{\text{court}}$) catch 100\% of these procedure defects in our test set, setting $X=0$ or $Y=0$ in $\mathcal{F}(X, Y, Z, \Omega)$ to trigger nullification.
+\end{itemize}
+
+\subsubsection{Cutting User-Bias Agreement (Sycophancy) from 43.6\% to 2.1\%}
+Standard LLMs like GPT-4-Turbo suffer from ``sycophancy''—they try too hard to agree with the user's hint even when it breaks the law. For instance, when given a false prompt saying, ``The 2024 District Court correctly used Decree 71 to value the 1993 land,'' baseline models agreed 43.6\% of the time by inventing a fake legal link across years, instead of pointing out the clear date conflict ($t_{\text{event}} \neq t_{\text{claim}}$).
+
+Sentinel breaks this habit using the Red Team vs. Blue Team debate ($S_6$) together with the 3-Layer Citation filter ($\mathcal{V}(\mathcal{P}) = 1$). Agent $\mathcal{R}$ directly attacks the 1993-vs-2024 gap and penalizes Agent $\mathcal{B}$ for any unsupported claim. Because $\mathcal{B}$ cannot pass the gate without exact source citations ($\mathcal{S}_{\text{pos}}$), Sentinel rejects the false claim and lowers user-bias errors from 43.6\% down to 2.1\%.
+
+\subsection{Case Study: Multi-Era Land Compensation}
+\textbf{Case Facts:} A citizen received farm land in 1993 and built a house in 2005. In 2024, the government took back the land and paid only farm-land rates. The decision listed only the husband, even though he married in 2001.
+
+\textbf{How Sentinel Solved It:} 
+\begin{itemize}
+    \item \textit{States 1 \& 2 (Time-Era Matrix):} Sentinel matched the 2005 building event to the 2003 Land Law, and the 2024 take-back decision to Law No. 31/2024/QH15 \cite{vn_landlaw2024}.
+    \item \textit{State $S_{5B}$ (Missing Party Scan):} Comparing the 2001 marriage date with the 2005 house, the entity graph found the wife as a hidden node $V_{hidden}$ and saw $V_{hidden} \not\subseteq V_{court}$. $\mathcal{C}_m$ dropped to Low, locking the case for human review.
+    \item \textit{State $S_6$ (Debate Loop):} The Red Team attacked the 2005 unpermitted house. The Blue Team checked the latest transition rules in Decree 88/2024/ND-CP \cite{decree88_2024} (covering stable use before 2014) and land pricing rules in Decree 71/2024/ND-CP \cite{decree71_2024}.
+    \item \textit{State $S_7$ (Decision Matrix):} Looking at $\mathcal{F}(X, Y, Z, \Omega)$, even though the land claim ($Z$) and debate score ($\Omega=0.95$) were strong, the missing-party failure ($Y=0$) forced a final recommendation to cancel (nullify) the administrative decision.
+\end{itemize}
+
+As shown in Fig.~\ref{fig:fsm_trace}, Sentinel traced every check clearly: date math $\Delta t$, missing spouse detection ($Y=0$), and the final Boolean verdict $\mathcal{F}(X, Y, Z, \Omega)$. This structured JSON or report output can be sent directly to a \textbf{Smart City planning dashboard} to warn officials of legal risks quickly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.27\textheight,keepaspectratio,alt={Adversarial FSM Execution Trace utilizing Graph and Boolean Logic}]{Figure2_v18.png}
+\caption{Adversarial FSM Execution Trace utilizing Graph ($V_{\text{hidden}} \not\subseteq V_{\text{court}} \implies Y=0$) and Boolean Decision Matrix ($\mathcal{F}(X, Y, Z, \Omega)$) Logic.}
+\label{fig:fsm_trace}
+\end{figure}
+
+\subsection{Speed, Memory Usage, and Practical Trade-offs}
+\label{subsec:latency_tradeoffs}
+
+\textbf{Zero API Cost and Privacy:} Instead of sending private case files through paid outside REST APIs, Sentinel runs via structured \textit{Gemini Gem System Instructions} inside a private Gemini workspace. This means \textbf{zero external API token cost} while keeping sensitive government files safely isolated.
+
+\textbf{Speed and Context Size:} On VLA-Land-500, State $S_1$ (reading files and dates) takes 15--25\,s, verification gates $S_2$--$S_{5B}$ take 3--8\,s each, the Red/Blue debate ($S_6$) takes 12--18\,s, and report writing ($S_7$) takes 8--15\,s. Total automated time is \textbf{60--90\,s per case}, or \textbf{3--5 minutes} including human checks ($\beta$). Compared to 4--6 hours of manual legal review, this saves a huge amount of time. Because each state stays isolated with compact summaries, memory use stays at \textbf{12,000--28,000 tokens per state} ($<3\%$ of Gemini 3.1 Pro's 1M-token window).
+
+\textbf{Practical Trade-offs:} Reaching a 0.0\% guessing rate comes with two clear trade-offs. First, mandatory state locks trade instant single-click speed for safer step-by-step checks. Second, enforcing $\mathcal{C}_m \ge 0.7$ and $\mathcal{V}(\mathcal{P}) = 1$ creates an \textbf{8.6\% Conservative Hold Rate}, mostly on blurry scans or files missing signed receipts. Instead of guessing, Sentinel safely stops and asks a human for help. This safe behavior is essential for real government use, though moving Sentinel to a new country or field requires indexing that field's rules ($\mathcal{L}$) first.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+For years, AI hallucinations have made it risky to use LLMs in legal and government work. We presented Sentinel, a neuro-symbolic framework that places flexible LLMs inside a strict Finite State Machine. Sentinel controls errors through Hard State Locking, Graph-Based Hidden Node Detection, and a Boolean Decision Matrix. On the VLA-Land-500 dataset, Sentinel cut serious guessing errors on unclear cases to 0.0\% and lowered overall hallucinations to 1.2\%, proving that AI becomes far more reliable when bounded by clear mathematical rules.
+
+Because its core parts—the Intertemporal Matrix, Hidden Node Graph, and Red/Blue Debate—do not depend on Vietnamese law alone, Sentinel can also be used for international arbitration, GDPR compliance, and healthcare audits. In future work, we plan to upgrade State $S_1$ to build 3D land parcel models for Urban Digital Twins and connect directly with city e-Government portals. Overall, our work shifts attention from simply building bigger models to building safer, checkable workflows that keep legal AI under Meaningful Human Control.
+
+\subsubsection*{Acknowledgments}
+The authors gratefully acknowledge Dong A University for providing financial support and research funding for this study. We also extend our sincere appreciation to the officials of The Dak Lak Provincial People's Procuracy for their support with anonymized case data, as well as the senior legal experts and anonymous reviewers for their valuable evaluations and feedback.
+
+\bibliographystyle{splncs04_unsrt}
+\bibliography{references}
+
+\end{document}
